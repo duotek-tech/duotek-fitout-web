@@ -31,8 +31,6 @@ export const hero = {
     "Contemporary Dubai office interior in warm honed limestone, natural rift-cut oak joinery, matte charcoal glass partitions, and neutral bouclé seating",
 } as const;
 
-// Callout labels are phrases taken from the stage descriptions.
-// Positions are pixels in the 1376 x 768 stage images.
 export const transformation = {
   title: "Four build states of the same room.",
   cta: { label: "Discuss Fit-Out Scope", href: "#enquiry" },
@@ -46,12 +44,6 @@ export const transformation = {
         "Raw poured-concrete columns, exposed slab soffit, screed floor, and floor-to-ceiling curtain-wall glazing surveyed before MEP first-fix.",
       alt: "Stage 01 Bare Shell — Exposed concrete columns, slab soffit, and perimeter glazing",
       shortTitle: "01 · Bare Shell",
-      callouts: [
-        { label: "Raw poured-concrete columns", x: 150, y: 300, side: "right" },
-        { label: "Exposed slab soffit", x: 690, y: 150, side: "right" },
-        { label: "Screed floor", x: 840, y: 560, side: "right" },
-        { label: "Floor-to-ceiling curtain-wall glazing", x: 1052, y: 330, side: "left" },
-      ],
     },
     {
       kicker: "Stage 02 of 04 · MEP & Services",
@@ -60,12 +52,6 @@ export const transformation = {
         "Galvanized HVAC ductwork, chilled-water piping, cable trays, fire-sprinkler lines, and raised-access floor pedestals installed across the same room.",
       alt: "Stage 02 Services Layer — HVAC ductwork, cable trays, and raised floor pedestals",
       shortTitle: "02 · Services Layer",
-      callouts: [
-        { label: "Cable trays", x: 330, y: 125, side: "right" },
-        { label: "Galvanized HVAC ductwork", x: 790, y: 150, side: "left" },
-        { label: "Fire-sprinkler lines", x: 1018, y: 112, side: "left" },
-        { label: "Raised-access floor pedestals", x: 860, y: 560, side: "right" },
-      ],
     },
     {
       kicker: "Stage 03 of 04 · Envelope & Acoustics",
@@ -74,11 +60,6 @@ export const transformation = {
         "Matte charcoal acoustic glass partition framing, suspended ceiling grid with linear LED channels, and honed limestone cladding panels.",
       alt: "Stage 03 Partitions and Ceiling — Acoustic glass framing, ceiling grid, and limestone cladding",
       shortTitle: "03 · Envelope",
-      callouts: [
-        { label: "Suspended ceiling grid", x: 640, y: 150, side: "left" },
-        { label: "Linear LED channels", x: 940, y: 113, side: "right" },
-        { label: "Matte charcoal acoustic glass partition framing", x: 991, y: 380, side: "left" },
-      ],
     },
     {
       kicker: "Stage 04 of 04 · Completed",
@@ -87,11 +68,6 @@ export const transformation = {
         "Completed contemporary Dubai executive workspace in honed warm limestone, natural rift-cut oak joinery, matte charcoal framing, and neutral upholstery.",
       alt: "Stage 04 Finished Workspace — Completed contemporary Dubai office in warm limestone, oak, and charcoal",
       shortTitle: "04 · Completed",
-      callouts: [
-        { label: "Honed warm limestone", x: 150, y: 290, side: "right" },
-        { label: "Natural rift-cut oak joinery", x: 560, y: 232, side: "right" },
-        { label: "Matte charcoal framing", x: 991, y: 330, side: "left" },
-      ],
     },
   ],
 } as const;

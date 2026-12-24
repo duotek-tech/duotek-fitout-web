@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 /*
- * The room is one full-screen moving scene when the device can run it. With reduced
- * motion, a very short screen, no scripting or no WebGL2, it becomes a plain page with
- * the same pictures and text. Keep the query in step with lib/room/pinned.ts.
+ * The room moves with scrolling when the visitor allows motion. With reduced motion, a very
+ * short screen or no scripting it becomes a plain page with the same pictures and text.
+ * Keep the query in step with lib/room/pinned.ts.
  */
 @custom-variant pinned {
   @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
-    &:not([data-static], [data-static] *) {
-      @slot;
-    }
+    @slot;
   }
 }
+
+/* Upright screens stack the panels from top to bottom instead of left to right. */
+@custom-variant tall (@media (max-aspect-ratio: 9/10));
 
 /* Tokens copied from the Stitch design system. Keep the values in step with it. */
 @theme static {
@@ -117,33 +118,155 @@
     padding-inline: clamp(1.25rem, 3.4vw, 3.5rem);
   }
 
-  /* Darkens only what sits behind text: the header, the left side and the bottom. */
-  .room-scrim {
-    background:
-      linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
-      linear-gradient(to top, rgb(3 4 6 / 0.88), rgb(3 4 6 / 0.62) 55%, transparent 92%),
-      linear-gradient(to right, rgb(3 4 6 / 0.45), transparent 75%);
+  /*
+   * The room. Each panel lies on top of the one before it and covers everything after its
+   * edge (--b1 to --b3, from 0 to 1). Its picture moves the other way by the same amount, so
+   * the four pictures always line up. --p is how far the room has risen over the hero.
+   */
+  .room {
+    --b0: 0;
+    --b1: 0.17;
+    --b2: 0.36;
+    --b3: 0.52;
+    --p: 0;
+    --copy: max(37svh, 19.5rem);
+    --bar: 5rem;
+    --frame: clamp(20rem, 52vw, 48rem);
+  }
 
-    /* The live scene also calms the picture itself behind the copy (see renderer.ts). */
-    @variant pinned {
-      background:
-        linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
-        linear-gradient(to top, rgb(3 4 6 / 0.82), rgb(3 4 6 / 0.6) 9%, rgb(3 4 6 / 0.2) 26%, transparent 46%),
-        linear-gradient(to right, rgb(3 4 6 / 0.22), transparent 45%);
+  @media (max-width: 1279px) {
+    .room {
+      --copy: max(43svh, 21rem);
     }
   }
 
-  @media (max-width: 767px) {
-    .room-scrim {
-      background:
-        linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
-        linear-gradient(to top, rgb(3 4 6 / 0.92), rgb(3 4 6 / 0.72) 60%, transparent 96%);
+  @media (max-width: 1023px) {
+    .room {
+      --bar: 4rem;
+    }
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .room {
+      --copy: max(52svh, 27.5rem);
+      --b1: 0.25;
+      --b2: 0.5;
+      --b3: 0.75;
 
       @variant pinned {
-        background:
-          linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
-          linear-gradient(to top, rgb(3 4 6 / 0.84), rgb(3 4 6 / 0.46) 44%, rgb(3 4 6 / 0.34) 62%, transparent 82%);
+        --b1: 0.105;
+        --b2: 0.21;
+        --b3: 0.315;
       }
+    }
+  }
+
+  .room-copy {
+    min-height: var(--copy);
+    padding-top: var(--bar);
+
+    @variant pinned {
+      height: calc(var(--copy) + var(--bar));
+      transform: translateY(calc(var(--p) * var(--copy) * -1));
+    }
+  }
+
+  .room-frame {
+    position: relative;
+    overflow: clip;
+    height: var(--frame);
+
+    @variant pinned {
+      height: calc(100svh - var(--bar));
+      transform: translateY(calc(var(--p) * var(--copy) * -1));
+    }
+  }
+
+  .panel {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    transform: translateX(calc(var(--edge) * 100%));
+
+    @variant pinned {
+      will-change: transform;
+    }
+  }
+
+  .panel-picture {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--edge) * -100%));
+
+    @variant pinned {
+      will-change: transform;
+    }
+  }
+
+  /* While the hero is on screen only the upper part of the room shows, so lift the picture. */
+  .panel-picture > img {
+    object-fit: cover;
+
+    @variant tall {
+      object-position: 66% 50%;
+    }
+
+    @variant pinned {
+      transform: translate(var(--x, 0px), calc((1 - var(--p)) * var(--copy) * -0.46 + var(--y, 0px))) scale(1.03);
+    }
+  }
+
+  .panel + .panel {
+    box-shadow: -1px 0 0 var(--color-surface), 0 0 3.5rem rgb(3 4 6 / 0.28);
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .panel {
+      transform: translateY(calc(var(--edge) * 100%));
+    }
+
+    .panel-picture {
+      transform: translateY(calc(var(--edge) * -100%));
+    }
+
+    .panel + .panel {
+      box-shadow: 0 -1px 0 var(--color-surface), 0 0 2.5rem rgb(3 4 6 / 0.28);
+    }
+  }
+
+  /* Tab on the edge of a panel. Upright on wide screens, so it fits a narrow sliver. */
+  .panel-tab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.875rem 0.5rem;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    transition:
+      background-color 0.4s ease-out,
+      color 0.4s ease-out;
+  }
+
+  .panel-button:is(:hover, :focus-visible) .panel-tab {
+    background: var(--color-secondary-container);
+  }
+
+  .panel-button[aria-current="step"] .panel-tab {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .panel-button:focus-visible .panel-tab {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: -4px;
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .panel-tab {
+      padding: 0.4375rem 0.875rem;
+      writing-mode: horizontal-tb;
     }
   }
 
@@ -161,7 +284,7 @@
     white-space: nowrap;
 
     &:focus-visible {
-      outline: 2px solid var(--color-secondary-container);
+      outline: 2px solid var(--color-secondary);
       outline-offset: 4px;
     }
 
@@ -174,9 +297,10 @@
     isolation: isolate;
     overflow: hidden;
     border-radius: 2px;
-    background: var(--color-surface);
+    background: var(--color-primary);
     padding-inline: 1.5rem;
-    color: var(--color-on-surface);
+    color: var(--color-on-primary);
+    transition: color 0.3s ease-out;
 
     /* A warm panel slides up behind the label. */
     &::before {
@@ -187,6 +311,10 @@
       background: var(--color-secondary-container);
       transform: translateY(101%);
       transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: var(--color-on-surface);
     }
 
     &:is(:hover, :focus-visible)::before {
@@ -263,26 +391,26 @@
     }
   }
 
-  /* Headline sizes for the full-screen scene, limited by height so the copy always fits. */
+  /* Headline sizes, limited by height so the copy always fits above the room. */
   .type-hero {
-    font-size: clamp(2.5rem, min(7.6vw, 14.5svh), 9rem);
-    line-height: 0.96;
+    font-size: clamp(2.25rem, min(5vw, 11.5svh), 7.5rem);
+    line-height: 0.98;
     letter-spacing: -0.035em;
   }
 
   .type-stage {
-    font-size: clamp(2.25rem, min(5.4vw, 11svh), 6.25rem);
-    line-height: 1;
+    font-size: clamp(1.75rem, min(3.1vw, 6svh), 3.5rem);
+    line-height: 1.04;
     letter-spacing: -0.03em;
   }
 
-  @media (max-width: 767px) {
+  @media (max-aspect-ratio: 9/10) {
     .type-hero {
-      font-size: clamp(2.375rem, min(11.8vw, 7.4svh), 4.5rem);
+      font-size: clamp(2.125rem, min(10.6vw, 6svh), 5.5rem);
     }
 
     .type-stage {
-      font-size: clamp(2rem, min(9.6vw, 6svh), 3.75rem);
+      font-size: clamp(1.625rem, min(7.4vw, 4.2svh), 3rem);
     }
   }
 
@@ -363,47 +491,45 @@
     }
   }
 
-  /* The still picture only appears if the live scene is slow to start. */
-  .room-poster {
+  /* First visit: the panels slide in one after another. */
+  .panel + .panel {
     @variant pinned {
-      animation: poster-in 1s ease-out 3s backwards;
+      animation: panel-in 1.4s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+      animation-delay: calc(200ms + var(--i) * 130ms);
+    }
+
+    @variant tall {
+      animation-name: panel-up;
     }
   }
 
-  [data-live] .room-poster {
+  .stage-card {
+    @variant pinned {
+      transition:
+        clip-path 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+        visibility 0s;
+    }
+  }
+
+  .stage-card:not([data-copy="on"]) {
     @variant pinned {
       visibility: hidden;
+      clip-path: inset(100% 0 0);
+      transition-duration: 0.45s, 0s;
+      transition-delay: 0s, 0.45s;
     }
   }
+}
 
-  .callout {
-    opacity: 0;
-    transition: opacity 0.35s ease-out;
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
   }
+}
 
-  .callout .callout-line {
-    transform: scaleX(0);
-    transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-  }
-
-  .callout .callout-label {
-    opacity: 0;
-    transition: opacity 0.3s ease-out;
-  }
-
-  .callout[data-show="true"] {
-    opacity: 1;
-    transition-delay: calc(var(--i) * 140ms);
-  }
-
-  .callout[data-show="true"] .callout-line {
-    transform: scaleX(1);
-    transition-delay: calc(var(--i) * 140ms + 200ms);
-  }
-
-  .callout[data-show="true"] .callout-label {
-    opacity: 1;
-    transition-delay: calc(var(--i) * 140ms + 480ms);
+@keyframes panel-up {
+  from {
+    transform: translateY(100%);
   }
 }
 
@@ -417,11 +543,5 @@
   from {
     opacity: 0;
     transform: translateY(28px);
-  }
-}
-
-@keyframes poster-in {
-  from {
-    opacity: 0;
   }
 }

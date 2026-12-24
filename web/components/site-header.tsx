@@ -1,31 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { header } from "@/content/home";
-import { isRoomInView } from "@/lib/room/pinned";
 
-const SOLID_AFTER_PX = 16;
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  window.addEventListener("resize", onChange);
-  return () => {
-    window.removeEventListener("scroll", onChange);
-    window.removeEventListener("resize", onChange);
-  };
-}
+const focus =
+  "focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const solid = useSyncExternalStore(
-    subscribe,
-    () => window.scrollY > SOLID_AFTER_PX && !isRoomInView(),
-    () => false,
-  );
-  const light = solid && !open;
-  const fade = "transition-colors duration-300 ease-out";
-  const focus = `focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 ${light ? "focus-visible:outline-secondary" : "focus-visible:outline-secondary-container"}`;
 
   useEffect(() => {
     if (!open) return;
@@ -55,21 +38,18 @@ export function SiteHeader() {
         {header.skipLink}
       </a>
 
-      <header
-        data-solid={light}
-        className={`fixed inset-x-0 top-0 z-40 ${fade} ${light ? "bg-surface/95 text-on-surface" : "text-on-primary"}`}
-      >
+      <header className="fixed inset-x-0 top-0 z-40 bg-surface text-on-surface">
         <div className="room-gutter relative z-10 flex h-16 items-center justify-between gap-gutter-sm lg:h-20 lg:gap-gutter-xl">
           <a href="#hero" className={`flex flex-col lg:flex-row lg:items-baseline lg:gap-3 ${focus}`}>
             <span className="font-display text-title-md leading-tight whitespace-nowrap lg:text-title-lg lg:tracking-tight">
               {header.brand}
             </span>
-            <span className={`font-label text-label-sm leading-tight whitespace-nowrap uppercase ${fade} ${light ? "text-secondary" : "text-on-primary/85"}`}>
+            <span className="font-label text-label-sm leading-tight whitespace-nowrap uppercase text-secondary">
               {header.brandNote}
             </span>
           </a>
 
-          <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-8 lg:flex">
+          <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex xl:gap-8">
             {header.nav.map((item) => (
               <a key={item.href} href={item.href} className={`nav-link text-label-lg ${focus}`}>
                 {item.label}
@@ -81,7 +61,7 @@ export function SiteHeader() {
             <a
               href={header.cta.href}
               onClick={() => setOpen(false)}
-              className={`inline-flex min-h-11 items-center rounded-sm border px-3.5 text-label-lg whitespace-nowrap ${fade} lg:px-5 ${focus} ${light ? "border-on-surface/40 hover:bg-primary hover:text-on-primary" : "border-on-primary/55 hover:bg-surface hover:text-on-surface"}`}
+              className={`inline-flex min-h-11 items-center rounded-sm border px-3.5 text-label-lg whitespace-nowrap border-on-surface/40 transition-colors duration-300 ease-out hover:bg-primary hover:text-on-primary lg:px-5 ${focus}`}
             >
               <span className="lg:hidden">{header.cta.shortLabel}</span>
               <span className="hidden lg:inline">{header.cta.label}</span>
@@ -105,11 +85,11 @@ export function SiteHeader() {
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
           data-open={open}
-          className="menu fixed inset-0 flex h-dvh flex-col justify-end overflow-y-auto bg-[#08090a] pt-24 pb-10 text-on-primary lg:hidden"
+          className="menu fixed inset-0 flex h-dvh flex-col justify-end overflow-y-auto bg-surface pt-24 pb-10 lg:hidden"
         >
           <ul role="list" className="room-gutter">
             {header.nav.map((item, index) => (
-              <li key={item.href} className="overflow-clip border-t border-on-primary/15">
+              <li key={item.href} className="overflow-clip border-t border-on-surface/15">
                 <a
                   href={item.href}
                   onClick={() => setOpen(false)}
