@@ -1,0 +1,193 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Entrance light bake</title>
+<canvas id="c"></canvas>
+<script>
+// Path-traces the soft light in the walk-in scene and stores it as small pictures.
+// ?scene=entrance: the wall outside. The upper half holds daylight and the warm line of light
+//   above the wall with closed doors, the lower half the light that falls out of open doors.
+// ?scene=hall: the hallway, with daylight from the left, a line of light in the ceiling and
+//   light that has bounced from the sunny floor and wall.
+// Sizes are metres and must match web/lib/room/door.ts. Direct sun is added live, not here.
+const params = new URLSearchParams(location.search);
+const HALL = params.get("scene") === "hall";
+const W = 512, H = HALL ? 256 : 1024, MAX = 2.0;
+const PASSES = Number(params.get("passes") ?? 220), SPP = 16;
+const QUAD = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const SCENES = {
+  entrance: {
+    hit: `const float TOP = 4.6, CANOPY = .9;
+bool hit(vec3 ro, vec3 rd, bool open, out vec3 p, out vec3 n, out vec3 col, out float glow){
+  float t = 1e9; glow = 0.; n = vec3(0.); col = vec3(0.);
+  box(ro, rd, vec3(-14., 0., -.35), vec3(-1.1, TOP, 0.), STONE, t, n, col);
+  box(ro, rd, vec3(1.1, 0., -.35), vec3(14., TOP, 0.), STONE, t, n, col);
+  box(ro, rd, vec3(-1.1, 3.2, -.35), vec3(1.1, TOP, 0.), STONE, t, n, col);
+  box(ro, rd, vec3(-14., TOP, -.35), vec3(14., TOP + .25, CANOPY), WHITE, t, n, col);
+  box(ro, rd, vec3(-60., -1., -.4), vec3(60., 0., 60.), PAVING, t, n, col);
+  box(ro, rd, vec3(-1.1, 0., -.26), vec3(1.1, 3.2, -.2), OAK, t, n, col);
+  if (t > 1e8) return false;
+  p = ro + rd * t;
+  if (abs(p.x) < 1.1 && p.z < -.001 && p.y > 0.0005 && p.y < 3.1995 && p.z > -.199) col = METAL;
+  if (open && p.z < -.19 && p.z > -.21 && abs(p.x) < 1.1) glow = 1.;
+  p += n * 1e-3;
+  return true;
+}`,
+    lamp: `// The warm line of light in the gap between canopy and wall.
+vec3 slot(vec3 p, vec3 n, bool open){
+  if (open) return vec3(0.);
+  vec3 q = vec3(clamp(p.x + tan((rnd() - .5) * 3.0) * max(TOP - p.y, .05), -13.5, 13.5), TOP - .002, mix(.03, .13, rnd()));
+  vec3 l = q - p; float r2 = dot(l, l), r = sqrt(r2); l /= r;
+  float c = max(dot(n, l), 0.), cl = max(l.y, 0.);
+  if (c * cl <= 0.) return vec3(0.);
+  vec3 hp, hn, hc; float g;
+  if (hit(p, l, false, hp, hn, hc, g) && length(hp - p) < r - .01) return vec3(0.);
+  float h = max(TOP - p.y, .05), dx = q.x - p.x, pdf = h / (3.0 * (h * h + dx * dx));
+  return vec3(1., .74, .46) * 9. * c * cl / r2 * .1 / pdf / 3.14159;
+}`,
+    texels: `if (a.x < 384 && a.y < 224) { p = vec3(q.x / 384. * 8., q.y / 224. * TOP, .001); n = vec3(0., 0., 1.); }
+    else if (a.x < 256 && a.y >= 240 && a.y < 496) { float w = (q.y - 240.) / 256.; p = vec3(q.x / 256. * 8., .001, 12. * w * w + .002); n = vec3(0., 1., 0.); }
+    else if (a.x >= 400 && a.x < 464 && a.y < 192) { p = vec3((q.x - 400.) / 64. * 1.099, q.y / 192. * 3.199, -.199); n = vec3(0., 0., 1.); }
+    else if (a.x >= 472 && a.x < 504 && a.y < 192) { p = vec3(1.099, q.y / 192. * 3.199, -.199 + (q.x - 472.) / 32. * .199); n = vec3(-1., 0., 0.); }`,
+  },
+  hall: {
+    hit: `const float WIDE = 1.5, HIGH = 3.4, END = 9.;
+const vec3 SUN = normalize(vec3(-.66, .50, .38)), SUNLIGHT = vec3(1.0, .87, .70) * 1.12;
+bool hit(vec3 ro, vec3 rd, bool open, out vec3 p, out vec3 n, out vec3 col, out float glow){
+  float t = 1e9; glow = 0.; n = vec3(0.); col = vec3(0.);
+  box(ro, rd, vec3(-60., -1., -60.), vec3(WIDE, 0., 40.), PAVING, t, n, col);
+  box(ro, rd, vec3(-1.8, HIGH, -END), vec3(1.7, 3.6, -.2), WHITE, t, n, col);
+  box(ro, rd, vec3(WIDE, 0., -END), vec3(1.7, HIGH, -.2), STONE, t, n, col);
+  box(ro, rd, vec3(-1.8, 3., -END), vec3(-WIDE, HIGH, -.2), WHITE, t, n, col);
+  box(ro, rd, vec3(-1.8, 0., -1.1), vec3(-WIDE, 3., -.2), STONE, t, n, col);
+  box(ro, rd, vec3(-1.8, 0., -END), vec3(-WIDE, 3., -8.3), STONE, t, n, col);
+  for (int i = 1; i < 9; i++) { float z = -1.1 - .8 * float(i); box(ro, rd, vec3(-1.8, 0., z - .08), vec3(-WIDE, 3., z), OAK * 1.25, t, n, col); }
+  box(ro, rd, vec3(-1.8, 0., -.35), vec3(1.7, HIGH, -.2), STONE, t, n, col);
+  box(ro, rd, vec3(-1.8, 0., -9.3), vec3(1.7, HIGH, -END), OAK * 1.25, t, n, col);
+  if (t > 1e8) return false;
+  p = ro + rd * t;
+  // The ribbed glass doors glow softly with the light of the room behind them.
+  if (p.z < -END + .001 && abs(p.x) < .95 && p.y < 2.8 && n.z > .5) glow = 1.;
+  p += n * 1e-3;
+  return true;
+}`,
+    lamp: `vec3 slot(vec3 p, vec3 n, bool open){
+  // Line of light along the middle of the ceiling.
+  vec3 q = vec3((rnd() - .5) * .05, HIGH - .002, mix(-.6, -8.8, rnd())), l = q - p;
+  float r2 = dot(l, l), r = sqrt(r2); l /= r;
+  float c = max(dot(n, l), 0.) * max(l.y, 0.); vec3 hp, hn, hc, sum = vec3(0.); float g;
+  if (c > 0. && !(hit(p, l, false, hp, hn, hc, g) && length(hp - p) < r - .01)) sum += vec3(1., .82, .60) * 5. * c / max(r2, .02) * .05 * 8.2 / 3.14159;
+  // Sun on surfaces that then light the others. The first surface gets its sun live.
+  if (bounced) { float s = dot(n, SUN); if (s > 0. && !hit(p, SUN, false, hp, hn, hc, g)) sum += SUNLIGHT * s; }
+  return sum;
+}`,
+    texels: `if (a.y < 256 && a.x < 304 && a.x % 104 < 96) {
+      float w = (q.x - float(a.x / 104) * 104.) / 96., z = mix(-.351, -8.999, q.y / 256.); int k = a.x / 104;
+      if (k == 0) { p = vec3(mix(-1.499, 1.499, w), .001, z); n = vec3(0., 1., 0.); }
+      else if (k == 1) { p = vec3(mix(-1.499, 1.499, w), 3.399, z); n = vec3(0., -1., 0.); }
+      else { p = vec3(1.499, mix(.001, 3.399, w), z); n = vec3(-1., 0., 0.); }
+    }
+    else if (a.x >= 312 && a.x < 408 && a.y < 109) { p = vec3(mix(-1.499, 1.499, (q.x - 312.) / 96.), mix(.001, 3.399, q.y / 109.), -8.999); n = vec3(0., 0., 1.); }
+    else if (a.x >= 416 && a.x < 448 && a.y < 109) { p = vec3(mix(-1.501, -1.799, (q.x - 416.) / 32.), mix(.001, 2.999, q.y / 109.), -4.299); n = vec3(0., 0., 1.); }
+    else if (a.x >= 456 && a.x < 472 && a.y < 109) { p = vec3(-1.499, mix(.001, 3.399, q.y / 109.), -4.34); n = vec3(1., 0., 0.); }`,
+  },
+};
+const SCENE = SCENES[HALL ? "hall" : "entrance"];
+const TRACE = `#version 300 es
+precision highp float; precision highp int;
+out vec4 o; uniform sampler2D uSum; uniform int uPass;
+uvec4 s; bool bounced = false;
+uint next(){ s = s * 1664525u + 1013904223u; s.x += s.y*s.w; s.y += s.z*s.x; s.z += s.x*s.y; s.w += s.y*s.z; s ^= s >> 16u;
+  s.x += s.y*s.w; s.y += s.z*s.x; s.z += s.x*s.y; s.w += s.y*s.z; return s.x; }
+float rnd(){ return float(next()) * (1. / 4294967296.); }
+const vec3 STONE = vec3(.70,.64,.56), PAVING = vec3(.66,.62,.56), OAK = vec3(.42,.27,.15), METAL = vec3(.05), WHITE = vec3(.82,.80,.77);
+void box(vec3 ro, vec3 rd, vec3 a, vec3 b, vec3 c, inout float t, inout vec3 n, inout vec3 col){
+  vec3 i = 1. / rd, x = (a - ro) * i, y = (b - ro) * i, l = min(x, y), h = max(x, y);
+  float e = max(max(l.x, l.y), l.z), f = min(min(h.x, h.y), h.z);
+  if (e < f && e > 1e-4 && e < t) { t = e; n = -sign(rd) * step(l.yzx, l.xyz) * step(l.zxy, l.xyz); col = c; }
+}
+${SCENE.hit}
+vec3 cosine(vec3 n){
+  float a = 6.2831853 * rnd(), z = 1. - 2. * rnd(), r = sqrt(max(0., 1. - z * z));
+  return normalize(n + vec3(r * cos(a), r * sin(a), z) * .999);
+}
+vec3 sky(vec3 d){
+  // Clear morning sky, a little brighter low down and in front of the wall.
+  float up = clamp(d.y, 0., 1.);
+  return mix(vec3(1.02, .97, .90), vec3(.60, .74, .98), pow(up, .55)) * 1.05;
+}
+${SCENE.lamp}
+vec3 gather(vec3 p, vec3 n, bool open){
+  bounced = false;
+  vec3 sum = slot(p, n, open), through = vec3(1.);
+  for (int b = 0; b < 6; b++) {
+    vec3 d = cosine(n), hp, hn, col; float glow;
+    if (!hit(p, d, open, hp, hn, col, glow)) { if (!open) sum += through * sky(d); break; }
+    if (glow > 0.) { sum += through * ${HALL ? "vec3(.62, .61, .58)" : "1."}; break; }
+    through *= col; p = hp; n = hn; bounced = true;
+    sum += through * slot(p, n, open);
+  }
+  return sum;
+}
+void main(){
+  ivec2 px = ivec2(gl_FragCoord.xy); bool open = px.y >= 512; ivec2 a = ivec2(px.x, px.y % 512);
+  s = uvec4(px, uPass, 77);
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < ${SPP}; i++) {
+    vec2 q = vec2(a) + vec2(rnd(), rnd()); vec3 p, n;
+    // The regions match those read in web/lib/room/door.ts.
+    ${SCENE.texels}
+    else { o = vec4(0.); return; }
+    sum += min(gather(p, n, open), vec3(20.));
+  }
+  o = texelFetch(uSum, px, 0) + vec4(sum / ${SPP}., 1.);
+}`;
+const SHOW = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D uSum;
+void main(){
+  ivec2 px = ivec2(gl_FragCoord.x, ${H - 1} - int(gl_FragCoord.y)); vec4 v = vec4(0.);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec4 t = texelFetch(uSum, clamp(px + ivec2(x, y), ivec2(0), ivec2(${W - 1}, ${H - 1})), 0);
+    if (t.a > 0.) v += vec4(t.rgb / t.a, 1.) * (x == 0 && y == 0 ? 2. : 1.);
+  }
+  o = vec4(sqrt(clamp(v.rgb / max(v.a, 1.) / ${MAX.toFixed(1)}, 0., 1.)), 1.);
+}`;
+const canvas = document.getElementById("c");
+canvas.width = W; canvas.height = H;
+const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+gl.getExtension("EXT_color_buffer_float");
+const build = (fs) => {
+  const p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p); return p;
+};
+const trace = build(TRACE), show = build(SHOW);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const target = () => {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, W, H);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { t, f };
+};
+let a = target(), b = target(), pass = 0;
+gl.viewport(0, 0, W, H);
+const step = () => {
+  for (let i = 0; i < 4 && pass < PASSES; i++, pass++) {
+    gl.useProgram(trace); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t);
+    gl.uniform1i(gl.getUniformLocation(trace, "uPass"), pass); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); [a, b] = [b, a];
+  }
+  gl.finish();
+  if (pass < PASSES) return void setTimeout(step);
+  gl.useProgram(show); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  document.title = "done " + gl.getError();
+};
+step();
+</script>

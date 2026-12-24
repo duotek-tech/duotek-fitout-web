@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { header } from "@/content/home";
-import { isRoomInView } from "@/lib/room/pinned";
+import { doorPlace, isRoomInView } from "@/lib/room/pinned";
 
 const SOLID_AFTER_PX = 16;
 
@@ -23,7 +23,35 @@ export function SiteHeader() {
     () => window.scrollY > SOLID_AFTER_PX && !isRoomInView(),
     () => false,
   );
-  const light = solid && !open;
+  // Over the light stone wall the header stays transparent but needs dark text. While the
+  // visitor walks in it steps aside. Scrolling up, the mouse near the top of the screen or
+  // the keyboard brings it back, on a solid background.
+  const place = useSyncExternalStore(subscribe, doorPlace, () => "outside");
+  const [called, setCalled] = useState({ scroll: false, pointer: false, keyboard: false });
+  const wanted = called.scroll || called.pointer || called.keyboard;
+  const light = (solid || place !== "inside") && !open;
+  const filled = light && (place === "inside" || (place === "doorway" && wanted));
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const call = (key: "scroll" | "pointer", value: boolean) =>
+      setCalled((state) => (state[key] === value ? state : { ...state, [key]: value }));
+    const onScroll = () => {
+      const moved = window.scrollY - last;
+      if (Math.abs(moved) < 3) return;
+      last = window.scrollY;
+      call("scroll", moved < 0);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") call("pointer", event.clientY < 88);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointer);
+    };
+  }, []);
   const fade = "transition-colors duration-300 ease-out";
   const focus = `focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 ${light ? "focus-visible:outline-secondary" : "focus-visible:outline-secondary-container"}`;
 
@@ -56,20 +84,26 @@ export function SiteHeader() {
       </a>
 
       <header
-        data-solid={light}
-        className={`fixed inset-x-0 top-0 z-40 ${fade} ${light ? "bg-surface/95 text-on-surface" : "text-on-primary"}`}
+        data-solid={filled}
+        data-aside={place === "doorway" && !open && !wanted}
+        onFocus={(event) => {
+          const keyboard = event.target.matches(":focus-visible");
+          setCalled((state) => ({ ...state, keyboard }));
+        }}
+        onBlur={() => setCalled((state) => ({ ...state, keyboard: false }))}
+        className={`site-header fixed inset-x-0 top-0 z-40 ${fade} ${light ? `text-on-surface ${filled ? "bg-surface/95" : ""}` : "text-on-primary"}`}
       >
         <div className="room-gutter relative z-10 flex h-16 items-center justify-between gap-gutter-sm lg:h-20 lg:gap-gutter-xl">
           <a href="#hero" className={`flex flex-col lg:flex-row lg:items-baseline lg:gap-3 ${focus}`}>
             <span className="font-display text-title-md leading-tight whitespace-nowrap lg:text-title-lg lg:tracking-tight">
               {header.brand}
             </span>
-            <span className={`font-label text-label-sm leading-tight whitespace-nowrap uppercase ${fade} ${light ? "text-secondary" : "text-on-primary/85"}`}>
+            <span className={`font-label text-label-sm leading-tight whitespace-nowrap uppercase ${fade} ${light ? (filled ? "text-secondary" : "text-on-secondary-container") : "text-on-primary/85"}`}>
               {header.brandNote}
             </span>
           </a>
 
-          <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-8 lg:flex">
+          <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex xl:gap-8">
             {header.nav.map((item) => (
               <a key={item.href} href={item.href} className={`nav-link text-label-lg ${focus}`}>
                 {item.label}

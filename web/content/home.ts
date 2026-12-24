@@ -27,6 +27,8 @@ export const hero = {
     "One architectural room, evolved from bare concrete shell through coordinated MEP engineering and acoustic partitioning to calm, enduring workspace.",
   sequenceCta: { label: "Explore 01–04 Sequence", href: "#transformation" },
   enquiryCta: { label: "Request Consultation", href: "#enquiry" },
+  /** Read out by screen readers only. New text, not from Stitch. */
+  doorLabel: "Open the doors",
   imageAlt:
     "Contemporary Dubai office interior in warm honed limestone, natural rift-cut oak joinery, matte charcoal glass partitions, and neutral bouclé seating",
 } as const;

@@ -1,6 +1,9 @@
 // Draws the room on one WebGL2 canvas. Each stage is a photo, a line drawing ("ink") and
 // a map with two panels stacked vertically: depth, and the order in which the scan passes.
-// The textures are made by assets/concepts/room-sequence-v2/bake.py.
+// The textures are made by assets/concepts/room-sequence-v2/bake.py. At the start the
+// entrance in door.ts is drawn in front of it.
+
+import { createDoor, type DoorFrame, HALL, onScreen, SECOND } from "./door";
 
 const QUAD = `#version 300 es
 in vec2 p; out vec2 v;
@@ -12,7 +15,7 @@ in vec2 v; out vec4 o;
 uniform sampler2D uPhotoA, uPhotoB, uMapA, uMapB, uInkB, uTrail;
 uniform vec2 uCenter, uExtent, uShift;
 uniform vec4 uCopy; // centre and half size of the text on screen
-uniform float uDolly, uWave, uLens, uVoid, uTime, uGain, uCalm, uAspect;
+uniform float uDolly, uWave, uLens, uTime, uGain, uCalm, uAspect;
 uniform int uLook; // index in LOOKS
 uniform int uSweep; // 0 from the far end outwards, 1 from the left, 2 from the windows
 
@@ -72,8 +75,6 @@ void main(){
   vec3 a = trace(uMapA, base);
   float grain = hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5;
   vec3 before = textureGrad(uPhotoA, a.xy, gx, gy).rgb;
-  // On arrival there is no earlier stage: the room starts almost unlit, or empty in the dark look.
-  if (uVoid > .5) before = uLook == 2 ? vec3(.024, .026, .03) : before * .2 * smoothstep(0., .1, uWave);
 
   float trail = texture(uTrail, vec2(v.x, 1. - v.y)).r;
   vec3 col = before;
@@ -152,7 +153,6 @@ export type Frame = {
   to: number;
   wave: number;
   lens: number;
-  empty: boolean;
   camera: { x: number; y: number; zoom: number; dolly: number };
   shift: [number, number];
   brush: { x: number; y: number; strength: number };
@@ -161,6 +161,8 @@ export type Frame = {
   gain: number;
   time: number;
   dt: number;
+  /** The entrance, while the visitor is still in front of it. */
+  door?: DoorFrame;
 };
 
 const ASPECT = 1376 / 768;
@@ -169,7 +171,12 @@ const FOCUS = 0.35;
 const DEPTH_W = 172;
 const DEPTH_H = 96;
 
-export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSource[], look: Look) {
+export function createRoomRenderer(
+  canvas: HTMLCanvasElement,
+  sources: StageSource[],
+  look: Look,
+  entranceLight: { light: string; hall: string },
+) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -225,6 +232,7 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
   const stages: (Stage | undefined)[] = sources.map(() => undefined);
   const abort = new AbortController();
   let disposed = false;
+  const door = createDoor(gl, program, entranceLight, abort.signal);
 
   const bitmap = async (url: string) => {
     const response = await fetch(url, { signal: abort.signal });
@@ -283,11 +291,32 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
     });
   };
 
+  /** Where the second doors are on the screen. */
+  const opening = (entrance: DoorFrame) => {
+    const aspect = canvas.width / canvas.height;
+    const [left, bottom] = onScreen(entrance, aspect, -SECOND.half, 0, -HALL.end);
+    const [right, top] = onScreen(entrance, aspect, SECOND.half, SECOND.height, -HALL.end);
+    return { left, right, top, bottom };
+  };
+
   /** Part of the picture that is in view, like object-fit: cover, kept inside its edges. */
-  const view = ({ camera }: Frame) => {
+  const view = ({ camera, door: entrance }: Frame) => {
     const aspect = canvas.width / canvas.height;
     const extent = aspect > ASPECT ? [1, ASPECT / aspect] : [aspect / ASPECT, 1];
     const size = extent.map((value) => value / camera.zoom);
+    if (entrance) {
+      // Through the doors only a part of the screen shows the room. Line up the far end of
+      // the room with the point the visitor looks at, and keep the opening filled.
+      const { left, right, top, bottom } = opening(entrance);
+      const center = [[left, right], [top, bottom]].map(([from, to], axis) => {
+        const lo = Math.max(0, from);
+        const hi = Math.min(1, to);
+        size[axis] = Math.min(size[axis], 0.984 / Math.max(0.05, hi - lo));
+        const wanted = VP[axis] + (0.5 - entrance.aim[axis]) * size[axis];
+        return Math.min(0.992 - (hi - 0.5) * size[axis], Math.max(0.008 - (lo - 0.5) * size[axis], wanted));
+      });
+      return { size, center };
+    }
     const inside = (value: number, axis: number) => {
       const edge = Math.min(0.5, size[axis] / 2 + 0.008);
       return Math.min(1 - edge, Math.max(edge, value));
@@ -303,8 +332,16 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
 
   const render = (frame: Frame) => {
     const a = stages[frame.from];
+    if (!targets.length) return;
+    if (a && (!frame.door || frame.door.second > 0)) drawRoom(frame, a);
+    if (!frame.door) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    door.render(frame.door, canvas.width, canvas.height, a?.photo, view(frame));
+  };
+
+  const drawRoom = (frame: Frame, a: Stage) => {
     const b = stages[frame.to];
-    if (!a || !targets.length) return false;
 
     const { x, y, strength } = frame.brush;
     // The clear lens leaves no trail, so it is always a true circle.
@@ -342,7 +379,6 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
     // Never scan over to a picture that has not arrived yet.
     gl.uniform1f(scene.at("uWave"), b ? frame.wave : 0);
     gl.uniform1f(scene.at("uLens"), b ? frame.lens : 0);
-    gl.uniform1f(scene.at("uVoid"), frame.empty ? 1 : 0);
     gl.uniform1f(scene.at("uTime"), frame.time % 100);
     gl.uniform1f(scene.at("uGain"), frame.gain);
     gl.uniform1i(scene.at("uLook"), LOOKS.indexOf(look));
@@ -350,8 +386,16 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
     gl.uniform4f(scene.at("uCopy"), frame.copy.x, frame.copy.y, frame.copy.w, frame.copy.h);
     gl.uniform1f(scene.at("uCalm"), frame.copy.calm);
     gl.uniform1f(scene.at("uAspect"), canvas.width / canvas.height);
+    if (frame.door) {
+      // Only the doorway shows the room, so the rest need not be drawn.
+      const { left, right, top, bottom } = opening(frame.door);
+      const x = Math.floor(left * canvas.width) - 2;
+      const y = Math.floor((1 - bottom) * canvas.height) - 2;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(x, y, Math.ceil((right - left) * canvas.width) + 4, Math.ceil((bottom - top) * canvas.height) + 4);
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    return true;
+    gl.disable(gl.SCISSOR_TEST);
   };
 
   /** Screen position (0 to 1) of a point in the picture, following the same camera. */
@@ -380,10 +424,20 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: StageSour
       gl.deleteTexture(target.texture);
       gl.deleteFramebuffer(target.frame);
     });
+    door.dispose();
     gl.deleteBuffer(quad);
     gl.deleteProgram(scene.program);
     gl.deleteProgram(trail.program);
   };
 
-  return { load, isLoaded: (index: number) => Boolean(stages[index]), resize, render, locate, dispose };
+  return {
+    load,
+    loadDoor: door.load,
+    isLoaded: (index: number) => Boolean(stages[index]),
+    isDoorReady: door.isReady,
+    resize,
+    render,
+    locate,
+    dispose,
+  };
 }

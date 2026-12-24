@@ -126,10 +126,13 @@
 
     /* The live scene also calms the picture itself behind the copy (see renderer.ts). */
     @variant pinned {
-      background:
-        linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
-        linear-gradient(to top, rgb(3 4 6 / 0.82), rgb(3 4 6 / 0.6) 9%, rgb(3 4 6 / 0.2) 26%, transparent 46%),
-        linear-gradient(to right, rgb(3 4 6 / 0.22), transparent 45%);
+      background: linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem);
+
+      &::after {
+        background:
+          linear-gradient(to top, rgb(3 4 6 / 0.82), rgb(3 4 6 / 0.6) 9%, rgb(3 4 6 / 0.2) 26%, transparent 46%),
+          linear-gradient(to right, rgb(3 4 6 / 0.22), transparent 45%);
+      }
     }
   }
 
@@ -140,10 +143,71 @@
         linear-gradient(to top, rgb(3 4 6 / 0.92), rgb(3 4 6 / 0.72) 60%, transparent 96%);
 
       @variant pinned {
-        background:
-          linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
-          linear-gradient(to top, rgb(3 4 6 / 0.84), rgb(3 4 6 / 0.46) 44%, rgb(3 4 6 / 0.34) 62%, transparent 82%);
+        background: linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem);
+
+        &::after {
+          background: linear-gradient(to top, rgb(3 4 6 / 0.84), rgb(3 4 6 / 0.46) 44%, rgb(3 4 6 / 0.34) 62%, transparent 82%);
+        }
       }
+    }
+  }
+
+  /* Only the room needs the dark veil. The stone wall of the entrance stays light. */
+  .room-scrim {
+    @variant pinned {
+      transition: opacity 0.7s ease-out;
+
+      &[data-on="false"] {
+        opacity: 0;
+      }
+
+      /* The part behind the stage texts waits until there is a text. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transition: opacity 0.7s ease-out;
+      }
+
+      &[data-text="false"]::after {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Touch area over the card reader, with a quiet ring that shows it can be pressed. */
+  .reader {
+    width: 4rem;
+    height: 4rem;
+    margin: -2rem;
+    border-radius: 999px;
+    transition: opacity 0.3s ease-out;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-on-surface);
+      outline-offset: 0;
+    }
+
+    & > span {
+      position: absolute;
+      inset: 0.25rem;
+      border: 1px solid rgb(61 45 28 / 0.55);
+      border-radius: inherit;
+      animation: reader-ring 2.8s cubic-bezier(0.19, 1, 0.22, 1) infinite;
+    }
+
+    &:hover > span {
+      border-color: var(--color-on-surface);
+    }
+
+    &[data-state="open"] > span {
+      border-color: #2f9e57;
+      animation: none;
+    }
+
+    &[data-state="gone"] {
+      visibility: hidden;
+      opacity: 0;
     }
   }
 
@@ -215,6 +279,15 @@
 
     &:hover > svg {
       translate: 0 4px;
+    }
+  }
+
+  .site-header {
+    transition-property: color, background-color, border-color, translate;
+    transition-duration: 0.3s, 0.3s, 0.3s, 0.55s;
+
+    &[data-aside="true"] {
+      translate: 0 -100%;
     }
   }
 
@@ -348,6 +421,70 @@
     }
   }
 
+  /* In front of the doors the text is dark, and leaves room for them. */
+  .hero-copy {
+    @variant pinned {
+      color: var(--color-on-surface);
+
+      & .hero-label {
+        color: var(--color-on-secondary-container);
+      }
+
+      & .hero-intro {
+        color: var(--color-on-surface);
+      }
+
+      & .button-fill {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+
+        &:is(:hover, :focus-visible) {
+          color: var(--color-on-surface);
+        }
+      }
+
+      & :focus-visible {
+        outline-color: var(--color-on-surface);
+      }
+
+      & .type-hero {
+        font-size: clamp(2.125rem, min(10vw, 5.4svh), 4.25rem);
+        line-height: 1;
+      }
+    }
+
+    /* Small phones: closer spacing, so the doors keep some height. */
+    @media (max-aspect-ratio: 9 / 10) and (max-height: 760px) {
+      @variant pinned {
+        padding-bottom: 1rem;
+
+        & .hero-label {
+          margin-bottom: 0.75rem;
+        }
+
+        & .hero-row {
+          margin-top: 1rem;
+          gap: 0.75rem;
+        }
+      }
+    }
+
+    @media (min-aspect-ratio: 9 / 10) {
+      @variant pinned {
+        max-width: 53%;
+
+        & .type-hero {
+          font-size: clamp(2.25rem, min(4.7vw, 9svh), 6.5rem);
+        }
+
+        & .hero-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    }
+  }
+
   /* First visit: the headline plays without waiting for any script. */
   .hero-copy .word > span {
     @variant pinned {
@@ -404,6 +541,22 @@
   .callout[data-show="true"] .callout-label {
     opacity: 1;
     transition-delay: calc(var(--i) * 140ms + 480ms);
+  }
+}
+
+@keyframes reader-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.12);
   }
 }
 
