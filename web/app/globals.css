@@ -1,0 +1,427 @@
+@import "tailwindcss";
+
+/*
+ * The room is one full-screen moving scene when the device can run it. With reduced
+ * motion, a very short screen, no scripting or no WebGL2, it becomes a plain page with
+ * the same pictures and text. Keep the query in step with lib/room/pinned.ts.
+ */
+@custom-variant pinned {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
+    &:not([data-static], [data-static] *) {
+      @slot;
+    }
+  }
+}
+
+/* Tokens copied from the Stitch design system. Keep the values in step with it. */
+@theme static {
+  --color-primary: #030406;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1c1e21;
+  --color-on-primary-container: #f1f1ee;
+  --color-secondary: #6f5b47;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #f6dbc1;
+  --color-on-secondary-container: #3d2d1c;
+  --color-surface: #faf9f6;
+  --color-surface-container-low: #f4f3f1;
+  --color-surface-container: #efeeeb;
+  --color-on-surface: #1a1c1a;
+  --color-on-surface-variant: #45474a;
+  --color-tertiary-container: #221d18;
+  --color-outline: #76777b;
+  --color-outline-variant: #c6c6ca;
+
+  --radius-sm: 2px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 62px;
+  --text-display-lg--letter-spacing: -1.2px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.6px;
+  --text-display-lg-mobile--font-weight: 600;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: -0.3px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.6px;
+  --text-label-sm--font-weight: 500;
+}
+
+@theme inline {
+  --font-display: var(--font-syne), sans-serif;
+  --font-body: var(--font-instrument-sans), sans-serif;
+  --font-label: var(--font-fira-code), monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keep section headings clear of the fixed header. */
+    scroll-padding-top: 80px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .room-gutter {
+    padding-inline: clamp(1.25rem, 3.4vw, 3.5rem);
+  }
+
+  /* Darkens only what sits behind text: the header, the left side and the bottom. */
+  .room-scrim {
+    background:
+      linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
+      linear-gradient(to top, rgb(3 4 6 / 0.88), rgb(3 4 6 / 0.62) 55%, transparent 92%),
+      linear-gradient(to right, rgb(3 4 6 / 0.45), transparent 75%);
+
+    /* The live scene also calms the picture itself behind the copy (see renderer.ts). */
+    @variant pinned {
+      background:
+        linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
+        linear-gradient(to top, rgb(3 4 6 / 0.82), rgb(3 4 6 / 0.6) 9%, rgb(3 4 6 / 0.2) 26%, transparent 46%),
+        linear-gradient(to right, rgb(3 4 6 / 0.22), transparent 45%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .room-scrim {
+      background:
+        linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
+        linear-gradient(to top, rgb(3 4 6 / 0.92), rgb(3 4 6 / 0.72) 60%, transparent 96%);
+
+      @variant pinned {
+        background:
+          linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
+          linear-gradient(to top, rgb(3 4 6 / 0.84), rgb(3 4 6 / 0.46) 44%, rgb(3 4 6 / 0.34) 62%, transparent 82%);
+      }
+    }
+  }
+
+  .button-fill,
+  .button-line {
+    position: relative;
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--text-label-lg);
+    font-weight: 600;
+    line-height: 1.25rem;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-secondary-container);
+      outline-offset: 4px;
+    }
+
+    & > svg {
+      transition: translate 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+  }
+
+  .button-fill {
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--color-surface);
+    padding-inline: 1.5rem;
+    color: var(--color-on-surface);
+
+    /* A warm panel slides up behind the label. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-secondary-container);
+      transform: translateY(101%);
+      transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &:is(:hover, :focus-visible)::before {
+      transform: none;
+    }
+
+    &:hover > svg {
+      translate: 4px 0;
+    }
+  }
+
+  .button-line {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0.625rem;
+      height: 1px;
+      background: currentColor;
+      transform-origin: right;
+      transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &:hover::after {
+      transform: scaleX(0);
+    }
+
+    &:hover > svg {
+      translate: 0 4px;
+    }
+  }
+
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0.25rem;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &:hover::after {
+      transform: none;
+      transform-origin: left;
+    }
+  }
+
+  /* Full-screen mobile menu, wiped down from the header. */
+  .menu {
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.6s cubic-bezier(0.76, 0, 0.24, 1),
+      visibility 0s 0.6s;
+
+    &[data-open="true"] {
+      visibility: visible;
+      clip-path: inset(0);
+      transition-delay: 0s;
+    }
+  }
+
+  .menu-link {
+    transform: translateY(110%);
+    transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+
+    [data-open="true"] & {
+      transform: none;
+    }
+  }
+
+  /* Headline sizes for the full-screen scene, limited by height so the copy always fits. */
+  .type-hero {
+    font-size: clamp(2.5rem, min(7.6vw, 14.5svh), 9rem);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+  }
+
+  .type-stage {
+    font-size: clamp(2.25rem, min(5.4vw, 11svh), 6.25rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 767px) {
+    .type-hero {
+      font-size: clamp(2.375rem, min(11.8vw, 7.4svh), 4.5rem);
+    }
+
+    .type-stage {
+      font-size: clamp(2rem, min(9.6vw, 6svh), 3.75rem);
+    }
+  }
+
+  /*
+   * Copy enters from below, word by word behind a mask, and leaves upwards.
+   * data-copy is "before", "on" or "after".
+   */
+  .word {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+    padding-block: 0.12em 0.2em;
+    margin-block: -0.12em -0.2em;
+  }
+
+  .word > span {
+    display: inline-block;
+  }
+}
+
+@layer utilities {
+  .word > span,
+  .rise {
+    @variant pinned {
+      transition:
+        transform 0.95s cubic-bezier(0.19, 1, 0.22, 1),
+        opacity 0.6s ease-out,
+        visibility 0s;
+      transition-delay: calc(var(--i, 0) * 45ms);
+    }
+  }
+
+  [data-copy="before"] .word > span {
+    @variant pinned {
+      transform: translateY(125%) rotate(4deg);
+    }
+  }
+
+  [data-copy="after"] .word > span {
+    @variant pinned {
+      transform: translateY(-125%);
+      transition-duration: 0.6s;
+      transition-delay: calc(var(--i, 0) * 15ms);
+    }
+  }
+
+  [data-copy="before"] .rise {
+    @variant pinned {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(28px);
+      transition-delay: 0s, 0s, 0.6s;
+    }
+  }
+
+  [data-copy="after"] .rise {
+    @variant pinned {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-20px);
+      transition-duration: 0.4s, 0.3s, 0s;
+      transition-delay: 0s, 0s, 0.4s;
+    }
+  }
+
+  /* First visit: the headline plays without waiting for any script. */
+  .hero-copy .word > span {
+    @variant pinned {
+      animation: word-in 1.25s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+      animation-delay: calc(250ms + var(--i, 0) * 70ms);
+    }
+  }
+
+  .hero-copy .rise {
+    @variant pinned {
+      animation: rise-in 1s ease-out backwards;
+      animation-delay: calc(750ms + var(--i, 0) * 45ms);
+    }
+  }
+
+  /* The still picture only appears if the live scene is slow to start. */
+  .room-poster {
+    @variant pinned {
+      animation: poster-in 1s ease-out 3s backwards;
+    }
+  }
+
+  [data-live] .room-poster {
+    @variant pinned {
+      visibility: hidden;
+    }
+  }
+
+  .callout {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .callout .callout-line {
+    transform: scaleX(0);
+    transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .callout .callout-label {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .callout[data-show="true"] {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 140ms);
+  }
+
+  .callout[data-show="true"] .callout-line {
+    transform: scaleX(1);
+    transition-delay: calc(var(--i) * 140ms + 200ms);
+  }
+
+  .callout[data-show="true"] .callout-label {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 140ms + 480ms);
+  }
+}
+
+@keyframes word-in {
+  from {
+    transform: translateY(125%) rotate(4deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,8 @@
+.DS_Store
+.env*
+node_modules/
+
+# This repository is public. Planning notes, the design export and the first draft stay local.
+/planning/
+/stitch_duotek_interior_fit_out_ui/
+/site/
