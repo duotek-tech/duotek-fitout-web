@@ -15,7 +15,8 @@ export const header = {
   brand: "DUOTEK INTERIORS",
   brandNote: "Concept · UAE",
   nav: [
-    { label: "Transformation", href: "#transformation" },
+    // "Transformation" in Stitch. Changed at the owner's request, see README.md.
+    { label: "Office Tour", href: "#office-tour" },
     { label: "Services", href: "#services" },
     { label: "Process", href: "#process" },
     { label: "About", href: "#about" },
@@ -27,9 +28,10 @@ export const hero = {
   divisionLabel: "Duotek Group · Proposed Fit-Out Division",
   conceptLabel: "Concept visualisation",
   title: "Shell-to-workspace fit-out for UAE offices.",
+  /** Changed at the owner's request, see README.md. */
   intro:
-    "One architectural room, evolved from bare concrete shell through coordinated MEP engineering and acoustic partitioning to calm, enduring workspace.",
-  sequenceCta: { label: "Explore 01–04 Sequence", href: "#transformation" },
+    "Walk through one finished office, where coordinated MEP engineering, acoustic partitioning and bespoke joinery come together in a calm, enduring workspace.",
+  sequenceCta: { label: "Explore 01–04 Sequence", href: "#office-tour" },
   enquiryCta: { label: "Request Consultation", href: "#enquiry" },
   /** Read out by screen readers only. New text, not from Stitch. */
   doorLabel: "Open the doors",

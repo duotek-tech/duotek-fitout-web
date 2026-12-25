@@ -134,8 +134,8 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
               onClick={() => setOpen((value) => !value)}
               className={`-mr-2.5 inline-flex size-11 cursor-pointer flex-col items-center justify-center gap-1.75 lg:hidden ${focus}`}
             >
-              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "translate-y-1.125 rotate-45" : ""}`} />
-              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "-translate-y-1.125 -rotate-45" : ""}`} />
+              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
+              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
             </button>
           </div>
         </div>

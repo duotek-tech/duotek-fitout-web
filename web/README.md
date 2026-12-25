@@ -1,6 +1,6 @@
 # Duotek Interiors website
 
-Status: draft implementation. Not approved for release and not deployed.
+Status: draft implementation. Not approved for release. It is a concept for the management to review and may only be shown as a closed preview, see "Preview on Vercel".
 
 The visitor opens a pair of doors, walks along a hallway with a small reception lobby and, through a second pair of doors, into a finished office: the hall, the cabins, the meeting room and the senior office.
 
@@ -94,6 +94,18 @@ The structured data has no address, phone number, rating or price, because none 
 
 The text about approvals was checked on 25 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). Check it again before the release and once a year.
 
+## Preview on Vercel
+
+A preview for the management review, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.
+
+The local folder `web/.vercel` holds the connection to the project and stays out of Git. To put a new version on the preview, run this from `web/` with a clean working tree:
+
+```sh
+vercel deploy --prod
+```
+
+The share link is in the Vercel dashboard, under "Share". Never write it into this repository, because the repository is public.
+
 ## Slow or old devices
 
 The movement must be smooth on every device, without a loss of picture quality on devices that are quick enough. These parts take care of it:
@@ -126,6 +138,7 @@ Approved on 25 December 2026:
 Made on 25 December 2026. The owner has confirmed the design as a whole. The new texts in this list still need the owner's approval before release:
 
 - The hero shows the entrance instead of the finished office.
+- The hero text and the first word in the menu described the first design, so the owner asked for new ones. "One architectural room, evolved from bare concrete shell…" is now "Walk through one finished office…", and "Transformation" is now "Office Tour". The address of that part is `#office-tour`.
 - The four build states are replaced by four rooms: Office hall, Cabins, Meeting room and Senior office. The room names are the owner's. The descriptions of rooms 01 to 03 come from the Stitch gallery, the one of room 04 from its finished stage.
 - "Four rooms of one office." is new text. It is visible only on the plain page; screen readers get it everywhere.
 - Headlines use the same font but are much larger. Buttons, header and mobile menu are restyled.
@@ -161,7 +174,6 @@ Not checked: Safari itself, Firefox, real phones, real slow computers and screen
 - The four services come from the Stitch draft and are not confirmed by the owner.
 - The enquiry form has no recipient or delivery service. There is no privacy notice yet; it is needed before the form sends anything.
 - The division name, logo and service claims are not confirmed. The card reader hints at access control, so confirm the ELV scope before release.
-- The hero still says "One architectural room, evolved from bare concrete shell…" and the menu still says "Transformation". Both describe the earlier design and wait for the owner's decision.
 - Arabic would need additional fonts and a right-to-left layout.
 - The tab icon and the preview picture should be replaced once the logo is approved.
 - Search indexing is switched off until release approval, see "Search engines".

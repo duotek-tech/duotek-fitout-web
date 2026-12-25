@@ -96,7 +96,7 @@ export function Room() {
       className="relative bg-surface text-on-surface pinned:h-[815svh] pinned:bg-[#cdc2b2]"
     >
       <div id="hero" className="absolute top-0" />
-      <div id="transformation" className="absolute top-[max(100svh,560px)] pinned:top-[calc(255svh+80px)]" />
+      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(255svh+80px)]" />
 
       <div className="pinned:sticky pinned:top-0 pinned:h-svh pinned:overflow-hidden">
         <picture>
