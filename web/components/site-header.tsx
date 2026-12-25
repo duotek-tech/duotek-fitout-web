@@ -2,20 +2,25 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { header } from "@/content/home";
-import { doorPlace, isRoomInView } from "@/lib/room/pinned";
+import { doorPlace, isRoomInView, WALL_EVENT } from "@/lib/room/pinned";
+import { Go } from "./go";
 
 const SOLID_AFTER_PX = 16;
 
 function subscribe(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
   window.addEventListener("resize", onChange);
+  window.addEventListener(WALL_EVENT, onChange);
   return () => {
     window.removeEventListener("scroll", onChange);
+    window.removeEventListener(WALL_EVENT, onChange);
     window.removeEventListener("resize", onChange);
   };
 }
 
-export function SiteHeader() {
+/** "home" is set on the home page, where the menu only scrolls. */
+export function SiteHeader({ home = false }: { home?: boolean }) {
+  const to = (href: string) => (home ? href : `/${href}`);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const solid = useSyncExternalStore(
@@ -26,11 +31,11 @@ export function SiteHeader() {
   // Over the light stone wall the header stays transparent but needs dark text. While the
   // visitor walks in it steps aside. Scrolling up, the mouse near the top of the screen or
   // the keyboard brings it back, on a solid background.
-  const place = useSyncExternalStore(subscribe, doorPlace, () => "outside");
+  const place = useSyncExternalStore(subscribe, doorPlace, () => (home ? "outside" : "page"));
   const [called, setCalled] = useState({ scroll: false, pointer: false, keyboard: false });
   const wanted = called.scroll || called.pointer || called.keyboard;
   const light = (solid || place !== "inside") && !open;
-  const filled = light && (place === "inside" || (place === "doorway" && wanted));
+  const filled = light && (place === "inside" || (place === "page" && solid) || (place === "doorway" && wanted));
 
   useEffect(() => {
     let last = window.scrollY;
@@ -94,32 +99,32 @@ export function SiteHeader() {
         className={`site-header fixed inset-x-0 top-0 z-40 ${fade} ${light ? `text-on-surface ${filled ? "bg-surface/95" : ""}` : "text-on-primary"}`}
       >
         <div className="room-gutter relative z-10 flex h-16 items-center justify-between gap-gutter-sm lg:h-20 lg:gap-gutter-xl">
-          <a href="#hero" className={`flex flex-col lg:flex-row lg:items-baseline lg:gap-3 ${focus}`}>
+          <Go href={home ? "#hero" : "/"} className={`flex flex-col lg:flex-row lg:items-baseline lg:gap-3 ${focus}`}>
             <span className="font-display text-title-md leading-tight whitespace-nowrap lg:text-title-lg lg:tracking-tight">
               {header.brand}
             </span>
             <span className={`font-label text-label-sm leading-tight whitespace-nowrap uppercase ${fade} ${light ? (filled ? "text-secondary" : "text-on-secondary-container") : "text-on-primary/85"}`}>
               {header.brandNote}
             </span>
-          </a>
+          </Go>
 
           <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex xl:gap-8">
             {header.nav.map((item) => (
-              <a key={item.href} href={item.href} className={`nav-link text-label-lg ${focus}`}>
+              <Go key={item.href} href={to(item.href)} className={`nav-link text-label-lg ${focus}`}>
                 {item.label}
-              </a>
+              </Go>
             ))}
           </nav>
 
           <div className="flex items-center gap-1 lg:gap-0">
-            <a
-              href={header.cta.href}
+            <Go
+              href={to(header.cta.href)}
               onClick={() => setOpen(false)}
               className={`inline-flex min-h-11 items-center rounded-sm border px-3.5 text-label-lg whitespace-nowrap ${fade} lg:px-5 ${focus} ${light ? "border-on-surface/40 hover:bg-primary hover:text-on-primary" : "border-on-primary/55 hover:bg-surface hover:text-on-surface"}`}
             >
               <span className="lg:hidden">{header.cta.shortLabel}</span>
               <span className="hidden lg:inline">{header.cta.label}</span>
-            </a>
+            </Go>
             <button
               ref={toggleRef}
               type="button"
@@ -144,14 +149,14 @@ export function SiteHeader() {
           <ul role="list" className="room-gutter">
             {header.nav.map((item, index) => (
               <li key={item.href} className="overflow-clip border-t border-on-primary/15">
-                <a
-                  href={item.href}
+                <Go
+                  href={to(item.href)}
                   onClick={() => setOpen(false)}
                   style={{ transitionDelay: open ? `${120 + index * 55}ms` : "0ms" }}
                   className={`menu-link block py-4 font-display text-[clamp(1.75rem,8.5vw,2.75rem)] leading-tight font-semibold tracking-tight ${focus}`}
                 >
                   {item.label}
-                </a>
+                </Go>
               </li>
             ))}
           </ul>

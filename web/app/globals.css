@@ -29,6 +29,7 @@
   --color-on-surface: #1a1c1a;
   --color-on-surface-variant: #45474a;
   --color-tertiary-container: #221d18;
+  --color-error: #ba1a1a;
   --color-outline: #76777b;
   --color-outline-variant: #c6c6ca;
 
@@ -117,62 +118,25 @@
     padding-inline: clamp(1.25rem, 3.4vw, 3.5rem);
   }
 
-  /* Darkens only what sits behind text: the header, the left side and the bottom. */
+  /* Plain page only: darkens the picture behind the header and the headline. */
   .room-scrim {
     background:
       linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem),
-      linear-gradient(to top, rgb(3 4 6 / 0.88), rgb(3 4 6 / 0.62) 55%, transparent 92%),
-      linear-gradient(to right, rgb(3 4 6 / 0.45), transparent 75%);
-
-    /* The live scene also calms the picture itself behind the copy (see renderer.ts). */
-    @variant pinned {
-      background: linear-gradient(to bottom, rgb(3 4 6 / 0.84), transparent 10rem);
-
-      &::after {
-        background:
-          linear-gradient(to top, rgb(3 4 6 / 0.82), rgb(3 4 6 / 0.6) 9%, rgb(3 4 6 / 0.2) 26%, transparent 46%),
-          linear-gradient(to right, rgb(3 4 6 / 0.22), transparent 45%);
-      }
-    }
+      linear-gradient(to top, rgb(3 4 6 / 0.88), rgb(3 4 6 / 0.66) 60%, transparent 96%);
   }
 
-  @media (max-width: 767px) {
-    .room-scrim {
-      background:
-        linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem),
-        linear-gradient(to top, rgb(3 4 6 / 0.92), rgb(3 4 6 / 0.72) 60%, transparent 96%);
-
-      @variant pinned {
-        background: linear-gradient(to bottom, rgb(3 4 6 / 0.82), transparent 9.5rem);
-
-        &::after {
-          background: linear-gradient(to top, rgb(3 4 6 / 0.84), rgb(3 4 6 / 0.46) 44%, rgb(3 4 6 / 0.34) 62%, transparent 82%);
-        }
-      }
-    }
+  /*
+   * The sign of a room, like the plate beside a door. It stands at the bottom left while the
+   * visitor is in that room.
+   */
+  .sign-plate {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
   }
 
-  /* Only the room needs the dark veil. The stone wall of the entrance stays light. */
-  .room-scrim {
-    @variant pinned {
-      transition: opacity 0.7s ease-out;
-
-      &[data-on="false"] {
-        opacity: 0;
-      }
-
-      /* The part behind the stage texts waits until there is a text. */
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        transition: opacity 0.7s ease-out;
-      }
-
-      &[data-text="false"]::after {
-        opacity: 0;
-      }
-    }
+  .sign-number {
+    padding-top: 0.6rem;
   }
 
   /* Touch area over the card reader, with a quiet ring that shows it can be pressed. */
@@ -359,6 +323,188 @@
     }
   }
 
+  /* Headings of the sections after the walls, of a part of a page, and of a page. */
+  .type-section {
+    font-size: clamp(1.875rem, min(8.4vw, 4.4rem), 4.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .type-part {
+    font-size: clamp(1.625rem, 3.2vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .type-page {
+    font-size: clamp(2.25rem, 10vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  @media (min-width: 1024px) {
+    .type-section {
+      font-size: clamp(2.5rem, 4.3vw, 5.25rem);
+    }
+
+    .type-page {
+      font-size: clamp(3rem, min(4.9vw, 10svh), 6rem);
+    }
+  }
+
+  /* The film of the model. It fades in, because it starts a phase earlier than the still behind it. */
+  .model-film {
+    opacity: 0;
+    transition: opacity 600ms ease;
+
+    &[data-live] {
+      opacity: 1;
+    }
+  }
+
+  /* Questions: the answer unfolds, and the plus turns into a minus. */
+  .question {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.55s cubic-bezier(0.19, 1, 0.22, 1),
+        content-visibility 0.55s allow-discrete;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  .question-mark {
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 1px) 0 auto;
+      height: 2px;
+      background: currentColor;
+      transition: rotate 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &::after {
+      rotate: 90deg;
+    }
+
+    [open] > summary > &::after {
+      rotate: 0deg;
+    }
+  }
+
+  /* The enquiry stands in front of the same sunlit stone wall as the entrance. */
+  .enquiry-wall {
+    background: #d9cbb5;
+  }
+
+  .enquiry-light {
+    position: absolute;
+    inset: -12% 0;
+    background: url("/about/wall.webp") center / cover;
+  }
+
+  .enquiry-paper {
+    border-radius: 2px;
+    background: rgb(250 249 246 / 0.96);
+    box-shadow: 0 1px 2px rgb(61 45 28 / 0.16), 0 30px 60px -34px rgb(61 45 28 / 0.55);
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-outline);
+    border-radius: 2px;
+    background: #fff;
+    padding: 0.75rem 1rem;
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+      color: #63656a;
+      opacity: 1;
+    }
+
+    &:hover {
+      border-color: var(--color-on-surface);
+    }
+
+    &:focus-visible {
+      border-color: var(--color-on-surface);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--color-secondary-container), 0 0 0 4px var(--color-secondary);
+    }
+
+    &[aria-invalid] {
+      border-color: var(--color-error);
+    }
+  }
+
+  .enquiry-result {
+    display: grid;
+    border-left: 2px solid transparent;
+
+    &[data-shown="true"] {
+      border-color: var(--color-secondary);
+      background: var(--color-surface-container);
+      padding: 0.875rem 1rem;
+      animation: rise-in 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+  }
+
+  .footer-name {
+    font-size: 8.05vw;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  /* The model on a service page: beside the title, or below it on narrow screens. */
+  .service-model {
+    position: relative;
+    width: 112%;
+    margin-inline: -6%;
+    margin-block: -1rem 2.75rem;
+    aspect-ratio: 5 / 4;
+  }
+
+  @media (min-width: 1024px) {
+    .service-model {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: min(60vw, 118svh);
+      margin: 0;
+      translate: 1.5% -46%;
+    }
+  }
+
+  .next-service {
+    transition: background-color 0.4s ease-out;
+
+    & svg {
+      transition: translate 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    &:hover {
+      background: var(--color-surface-container-low);
+    }
+
+    &:hover svg {
+      translate: 0.5rem 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: -4px;
+    }
+  }
+
   /*
    * Copy enters from below, word by word behind a mask, and leaves upwards.
    * data-copy is "before", "on" or "after".
@@ -418,6 +564,75 @@
       transform: translateY(-20px);
       transition-duration: 0.4s, 0.3s, 0s;
       transition-delay: 0s, 0s, 0.4s;
+    }
+  }
+
+  .sign {
+    @variant pinned {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 10;
+      display: flex;
+      padding: 0 clamp(1.25rem, 3.4vw, 3.5rem) max(1.25rem, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      @variant pinned {
+        padding-bottom: clamp(1.75rem, 5svh, 3.25rem);
+      }
+    }
+  }
+
+  .sign-plate {
+    @variant pinned {
+      width: 100%;
+      max-width: 27rem;
+      border-radius: 2px;
+      background: rgb(250 249 246 / 0.94);
+      padding: 0.875rem 1.25rem 1.125rem 1.125rem;
+      box-shadow: 0 1px 2px rgb(61 45 28 / 0.16), 0 14px 34px -18px rgb(61 45 28 / 0.45);
+      transition:
+        clip-path 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+        translate 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+        visibility 0s;
+    }
+
+    [data-copy="before"] & {
+      @variant pinned {
+        visibility: hidden;
+        translate: 0 1rem;
+        clip-path: inset(0 100% 0 0);
+        transition-delay: 0s, 0s, 0.8s;
+      }
+    }
+
+    [data-copy="after"] & {
+      @variant pinned {
+        visibility: hidden;
+        clip-path: inset(0 0 0 100%);
+        transition-duration: 0.5s, 0.5s, 0s;
+        transition-delay: 0s, 0s, 0.5s;
+      }
+    }
+
+    [data-copy="on"] & {
+      @variant pinned {
+        clip-path: inset(-3rem);
+      }
+    }
+  }
+
+  .button-dark {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--color-on-surface);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-on-surface);
     }
   }
 
@@ -485,6 +700,302 @@
     }
   }
 
+  /*
+   * Services: every text stands on the wall at the same place on the screen as its opening.
+   * components/services.tsx measures the wall and sets the lengths used here.
+   */
+  .service-intro,
+  .service-item {
+    @variant pinned {
+      position: absolute;
+      inset-inline: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      padding-block: 0;
+      padding-inline: clamp(1.25rem, 3.4vw, 3.5rem);
+      will-change: transform;
+      /* Grow and shrink around the middle of the screen, like the wall. */
+      transform-origin: 50% calc(50svh - var(--from, 0px));
+    }
+  }
+
+  .service-intro {
+    @variant pinned {
+      --from: var(--top, 8rem);
+      top: var(--top, 8rem);
+      bottom: var(--bottom, 4rem);
+
+      & .service-text {
+        margin-top: auto;
+      }
+
+      & .service-heading {
+        max-width: 9.5em;
+        font-size: clamp(2rem, min(11.4vw, 6.2svh), 5rem);
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+    }
+  }
+
+  .service-item {
+    @variant pinned {
+      --from: var(--below, 60svh);
+      top: var(--below, 60svh);
+
+      & .service-title {
+        font-size: clamp(1.5rem, min(7vw, 3.9svh), 3rem);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+
+      & .service-text {
+        font-size: clamp(0.875rem, 1.9svh, 1.125rem);
+        line-height: 1.5;
+        max-width: 46ch;
+      }
+    }
+  }
+
+  @media (min-aspect-ratio: 9 / 10) {
+    .service-intro .service-heading {
+      @variant pinned {
+        font-size: clamp(2.125rem, min(6.4vw, 11.5svh), 7.25rem);
+      }
+    }
+
+    .service-item {
+      @variant pinned {
+        --from: var(--top, 8rem);
+        top: var(--top, 8rem);
+        bottom: var(--bottom, 4rem);
+        width: calc(var(--column, 45vw) + clamp(1.25rem, 3.4vw, 3.5rem));
+        padding-right: 0;
+        /* The box is narrower than the screen, but it still grows around the middle of it. */
+        transform-origin: 50vw calc(50svh - var(--from));
+
+        & .service-title {
+          margin-top: auto;
+          font-size: clamp(1.75rem, min(3.9vw, 7.4svh), 4.75rem);
+          line-height: 1.02;
+          letter-spacing: -0.03em;
+        }
+
+        & .service-text {
+          font-size: clamp(0.9375rem, 1.25vw, 1.25rem);
+        }
+      }
+    }
+  }
+
+  /*
+   * Process: the heading and the four phases stand still while the model beside them, or
+   * between them on upright screens, is built. The phase on show unfolds its text.
+   */
+  .process-stage {
+    @variant pinned {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      padding-block: 5rem max(1.25rem, env(safe-area-inset-bottom));
+
+      & .type-section {
+        font-size: clamp(1.75rem, min(8vw, 4.2svh), 3.5rem);
+      }
+    }
+  }
+
+  .process-model {
+    @variant pinned {
+      position: relative;
+      margin-inline: calc(-1 * clamp(1.25rem, 3.4vw, 3.5rem));
+      container-type: size;
+    }
+  }
+
+  .process-frame {
+    @variant pinned {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(108cqw, 125cqh);
+      aspect-ratio: 5 / 4;
+      translate: -50% -50%;
+    }
+  }
+
+  .process-label {
+    @variant pinned {
+      position: absolute;
+      right: clamp(1.25rem, 3.4vw, 3.5rem);
+      top: 0.5rem;
+    }
+  }
+
+  .process-item {
+    @variant pinned {
+      position: relative;
+      border-top: 1px solid var(--color-outline-variant);
+      padding-block: clamp(0.5rem, 1.4svh, 0.875rem);
+
+      & .process-title {
+        font-size: clamp(1rem, 2.3svh, 1.375rem);
+        line-height: 1.3;
+        color: var(--color-on-surface-variant);
+        transition: color 0.4s;
+      }
+
+      & .process-text {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.7s cubic-bezier(0.19, 1, 0.22, 1),
+          opacity 0.35s;
+
+        & > p {
+          overflow: hidden;
+          padding-top: 0;
+        }
+      }
+
+      &[data-on="true"] {
+        & .process-title {
+          color: var(--color-on-surface);
+        }
+
+        & .process-text {
+          grid-template-rows: 1fr;
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  /* How far the visitor has come in this phase. */
+  .process-line {
+    @variant pinned {
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 2px;
+      background: var(--color-on-surface);
+      transform: scaleX(clamp(0, (var(--passed, 0) - var(--at)) * var(--per), 1));
+      transform-origin: left;
+    }
+  }
+
+  .process-cta {
+    @variant pinned {
+      margin-top: 0.25rem;
+      justify-self: start;
+    }
+
+    @media (max-aspect-ratio: 9 / 10) and (max-height: 760px) {
+      @variant pinned {
+        display: none;
+      }
+    }
+  }
+
+  @media (min-aspect-ratio: 9 / 10) {
+    .process-stage {
+      @variant pinned {
+        grid-template-columns: minmax(0, 36%) 1fr;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding-block: clamp(5.5rem, 14svh, 8.5rem) clamp(1rem, 4svh, 2.5rem);
+
+        & .type-section {
+          font-size: clamp(1.75rem, min(3.3vw, 6.4svh), 4.5rem);
+        }
+      }
+    }
+
+    .process-copy,
+    .process-list,
+    .process-cta {
+      @variant pinned {
+        z-index: 1;
+        grid-area: 1 / 1;
+      }
+    }
+
+    .process-list {
+      @variant pinned {
+        align-self: end;
+        grid-area: 2 / 1;
+      }
+    }
+
+    .process-cta {
+      @variant pinned {
+        grid-area: 3 / 1;
+      }
+    }
+
+    .process-model {
+      @variant pinned {
+        position: absolute;
+        inset: 4.5rem 0 0 auto;
+        width: 66%;
+        margin-inline: 0;
+      }
+    }
+
+    .process-label {
+      @variant pinned {
+        top: clamp(1.5rem, 4svh, 2.75rem);
+      }
+    }
+  }
+
+  @media (max-aspect-ratio: 9 / 10) {
+    .process-list {
+      @variant pinned {
+        grid-row: 3;
+      }
+    }
+  }
+
+  /* Tied to the scroll position by the browser alone. Older browsers show the end state. */
+  @supports (animation-timeline: view()) {
+    .slabs {
+      view-timeline: --slabs block;
+    }
+
+    .slab {
+      @variant pinned {
+        animation: slab-in cubic-bezier(0.3, 0, 0.2, 1) both;
+        animation-timeline: --slabs;
+        animation-range: entry 10% cover 42%;
+      }
+    }
+
+    .statement {
+      view-timeline: --statement block;
+
+      & > span {
+        @variant pinned {
+          animation: light-up linear both;
+          animation-timeline: --statement;
+          animation-range: cover calc(16% + var(--w) * 36%) cover calc(22% + var(--w) * 36%);
+        }
+      }
+    }
+
+    .enquiry-light {
+      @variant pinned {
+        animation: drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  .slab-picture {
+    overflow: clip;
+    height: clamp(13rem, 46vw, 74svh);
+  }
+
   /* First visit: the headline plays without waiting for any script. */
   .hero-copy .word > span {
     @variant pinned {
@@ -512,35 +1023,28 @@
       visibility: hidden;
     }
   }
+}
 
-  .callout {
-    opacity: 0;
-    transition: opacity 0.35s ease-out;
+/* The outer slabs come from the sides, the middle one from below. */
+@keyframes slab-in {
+  from {
+    transform: translate3d(calc(var(--side) * 32%), calc((1 - var(--side) * var(--side)) * 18%), 0);
+  }
+}
+
+@keyframes light-up {
+  from {
+    color: #8b8a86;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-6%);
   }
 
-  .callout .callout-line {
-    transform: scaleX(0);
-    transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-  }
-
-  .callout .callout-label {
-    opacity: 0;
-    transition: opacity 0.3s ease-out;
-  }
-
-  .callout[data-show="true"] {
-    opacity: 1;
-    transition-delay: calc(var(--i) * 140ms);
-  }
-
-  .callout[data-show="true"] .callout-line {
-    transform: scaleX(1);
-    transition-delay: calc(var(--i) * 140ms + 200ms);
-  }
-
-  .callout[data-show="true"] .callout-label {
-    opacity: 1;
-    transition-delay: calc(var(--i) * 140ms + 480ms);
+  to {
+    transform: translateY(6%);
   }
 }
 

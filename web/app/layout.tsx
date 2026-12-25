@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { metadata as content } from "@/content/home";
+import { isIndexed, siteUrl } from "@/lib/site";
 import { firaCode, instrumentSans, syne } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: content.title,
-  // Unapproved concept: keep it out of search engines until release sign-off.
-  robots: { index: false, follow: false },
+  metadataBase: siteUrl,
+  title: { default: content.title, template: `%s | ${content.siteName}` },
+  // Unapproved concept: it stays out of search engines until release sign-off, see lib/site.ts.
+  robots: { index: isIndexed, follow: isIndexed },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

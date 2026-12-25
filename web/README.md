@@ -2,7 +2,9 @@
 
 Status: draft implementation. Not approved for release and not deployed.
 
-This is the `walk-through` branch, a third design. The visitor opens a pair of doors, walks along a hallway and enters the room through a second pair of doors. It is built on the live scene from `main`. The second design is on `sliding-panels`.
+The visitor opens a pair of doors, walks along a hallway with a small reception lobby and, through a second pair of doors, into a finished office: the hall, the cabins, the meeting room and the senior office.
+
+The owner confirmed this design on 25 December 2026. It was built on the `walk-through` branch and then merged into `main`. The first design, a bare room with four building stages, is in the history at commit `f3c1148`. The second design is on the `sliding-panels` branch. Neither is part of this version.
 
 ## Setup
 
@@ -16,46 +18,95 @@ npm run typecheck
 npm run build && npm run start
 ```
 
-No environment variables are needed yet.
+No environment variables are needed for development. Two settings matter only for the release, see "Search engines" below.
 
 ## Where things live
 
-- `content/home.ts`: all visible text. Do not reword without the owner's approval.
+- `content/home.ts`: all text of the home page, the header and the footer. Do not reword without the owner's approval.
+- `content/services.ts`: the text of the four service pages.
 - `app/globals.css`: colours, type sizes and spacing from the Stitch design system, plus the styles for the live scene.
 - `app/fonts/`: Syne, Instrument Sans and Fira Code, served by this site, with their OFL licences. Only the Latin character set is included.
-- `components/room.tsx`: the hero, the entrance, the four stages and the code that runs the scene.
+- `components/room.tsx`: the hero, the entrance, the four rooms and the code that runs the walk.
+- `components/services.tsx`: the services wall after the senior office.
+- `components/process.tsx`, `about.tsx`, `questions.tsx`, `enquiry.tsx`, `site-footer.tsx`: the rest of the home page.
+- `components/model.tsx`: the office as a model that builds itself, in Process and on the service pages. `lib/model/player.ts` plays its film.
+- `app/services/[slug]/page.tsx`: the page of a service.
+- `lib/site.ts`: titles, addresses, previews and structured data for search engines.
+- `components/reveal.tsx`: lets text move in when the visitor reaches it.
 - `components/words.tsx`: headings that move word by word. Screen readers get the plain sentence.
 - `components/site-header.tsx`: header and full-screen mobile menu.
-- `lib/room/timeline.ts`: what happens at each scroll position, including camera moves. Change timing here.
-- `lib/room/door.ts`: draws the entrance, the hallway and the second doors as a small 3D scene. See `../assets/concepts/entrance-v1/README.md`.
-- `lib/room/renderer.ts`: draws the room with WebGL2. It uses no 3D or animation library.
+- `lib/room/timeline.ts`: where the visitor stands at each scroll position, and when each text shows. Change timing here.
+- `lib/room/door.ts`: draws the entrance, the hallway with its lobby and the second doors as a small 3D scene. See `../assets/concepts/entrance-v1/README.md`.
+- `lib/room/surfaces.ts`: the stone, oak and leaf shadows used by the entrance and the services wall.
+- `lib/services/`: the services wall. `path.ts` holds its scroll positions, `bays.ts` the shapes in its openings and `wall.ts` the drawing code. See `../assets/concepts/services-v1/README.md`.
+- `lib/room/renderer.ts`: puts the entrance and the walk through the office together with WebGL2. It uses no 3D or animation library.
+- `lib/tour/film.ts`: shows any picture of the walk at once, forwards or backwards, with the browser's own video decoder (WebCodecs).
+- `lib/room/pace.ts`, `steps.ts`, `programs.ts` and `context.ts`: keep the movement smooth on slow devices, see "Slow or old devices".
+- `public/tour/`: the walk through the 3D office, for wide and upright screens, and still pictures of the four rooms. See `../assets/concepts/office-tour-v1/README.md`.
+- `public/model/`: the film of the model and a still picture of each phase, from the same 3D office.
+- `public/about/`: three close pictures of the 3D office, and the stone wall behind the enquiry form.
+- `public/preview.jpg`: the picture that shared links show.
 - `lib/room/pinned.ts`: when the live scene may run. Keep it in step with the `pinned` variant in `globals.css`.
-- `public/room/`: web files made from the AI-generated concept images. See `../assets/concepts/room-sequence-v2/README.md`.
+- `public/room/`: the light and still pictures of the entrance, and the cushions and plants of the lobby.
 
 The design reference is `../stitch_duotek_interior_fit_out_ui/`. The earlier draft in `../site/` is preserved and not used here.
 
-## How the room behaves
+## How the walk behaves
 
 1. The page opens in front of a sunlit stone wall with closed oak doors and a card reader. The headline stands on the wall, or on the floor in front of the doors on upright screens.
-2. Pressing the card reader, or "Explore 01–04 Sequence", turns its light green. The doors slide open and the visitor walks in, which takes about eleven seconds. Any scroll, touch or key stops the walk.
-3. The hallway has sunlight falling between oak fins. The ribbed glass doors at its end open by themselves, onto the bare room. They wait if the room picture has not loaded yet.
-4. Scrolling does the same at the visitor's own speed. Scrolling back to the top closes the doors.
-5. The header steps aside during the walk. Scrolling up, the mouse near the top of the screen, or the keyboard brings it back.
-6. In the room, an area around the mouse shows the next stage. Without a mouse it moves by itself.
-7. Scrolling moves the camera and changes the room through its four stages. A soft edge of warm light crosses the room and the next stage is there behind it: services from the far end outwards, partitions from the left, and the finished room from the windows.
-8. The bar at the bottom shows progress and jumps to a stage.
+2. Pressing the card reader, or "Explore 01–04 Sequence", turns its light green. The doors slide open and the visitor walks through the whole office, to the senior office at the end. This takes about seventeen seconds. Any scroll, touch or key stops the walk.
+3. The hallway has sunlight falling between oak fins. On the right is a small reception lobby: a niche with oak slats, a bench, plants and soft light. On upright screens the visitor looks a little to the right while passing it. The division name stands in metal letters above the ribbed glass doors at the end. These open by themselves onto the office, and the card reader beside them turns green. They wait if the office has not loaded yet.
+4. The visitor passes the reception, the desks and the cabins, goes through a sliding glass door into the meeting room, and through an oak door into the senior office. A small sign names each room.
+5. Scrolling does the same at the visitor's own speed, in both directions. The whole walk is about six screens of scrolling.
+6. The header steps aside during the walk. Scrolling up, the mouse near the top of the screen, or the keyboard brings it back.
 
-The changes have three looks. `LOOK` in `components/room.tsx` sets the one visitors see. To compare them, add the address ending:
+The office is one 3D model. The page plays a true camera walk through it as the visitor scrolls. Each picture also tells how far away everything is, so the page can show the exact view between two pictures and the office stays steady at any speed.
 
-- `?look=light`: soft warm light (in use)
-- `?look=clear`: the same, with a crisp round window around the mouse
-- `?look=dark`: dark bands with a line drawing, both while scrolling and around the mouse. The owner rejected this look for the page on 25 December 2026 and asked to keep it as an option
+## How the services wall behaves
 
-Remove the unused looks once the owner has chosen.
+1. After the senior office the visitor has half a screen of scrolling to look around. Then a stone wall slides in from the right by itself and covers the office, so that it never stops half way. Scrolling back past the same point sends it away again. The header returns when the wall stands still.
+2. Scrolling moves the visitor along the wall: first the heading, then four openings, one for each service. The texts are fixed to the wall.
+3. Something moves in each opening when the visitor arrives: a laser level settles, pipes and ducts grow in, oak fins turn, and a door opens onto the finished office.
+4. The wall is prepared in the background after the entrance has started. On a slow connection the texts appear on plain stone colour first.
+5. The plain page shows the Stitch list instead: a heading and four rows.
 
-The scene stops drawing when it is off screen, and lowers its resolution if the device is slow.
+## The rest of the home page
 
-Some visitors get a plain page with the same pictures and text instead: reduced motion, screens under 560px tall, no scripting, no WebGL2, or a scene that fails to load.
+- **Process** stays on the screen for about two and a half screens of scrolling. The model beside the text plays by itself from one phase to the next and then stands still, forwards and backwards. Its film loads when the visitor comes near.
+- **About** slides three pictures together and lights up its text word by word. The browser does this alone, without a script. Browsers that cannot do it show the finished state.
+- **Questions** open one at a time. All answers are in the page, so search engines can read them.
+- **Enquiry** checks the name and the email address, but it sends nothing. It says so beside the button and again after the button is pressed. The owner has not chosen a recipient yet. To connect it: agree on the recipient, the fields, the consent text and how long data is kept, then add a server action that checks everything again and limits abuse.
+- There is no gallery. The owner decided this on 25 December 2026, because the division is new and has no project pictures.
+
+## Search engines
+
+Every page has its own title, description, preview picture and structured data (`lib/site.ts`). The four service pages answer common questions, so that people who search for a service find a page about it.
+
+**The website is hidden from search engines until the owner approves the release.** To make it visible, build it with both settings:
+
+```sh
+SITE_URL=https://the-final-address SITE_INDEXING=on npm run build
+```
+
+`SITE_URL` adds the canonical addresses. `SITE_INDEXING=on` removes "noindex" and fills `/sitemap.xml`. Never set it for a test address. After the release, the owner can add the website to Google Search Console and Bing Webmaster Tools and submit the sitemap there. Being indexed does not promise a position in the results.
+
+The structured data has no address, phone number, rating or price, because none is approved. When the division has an approved address and phone number, add them in `lib/site.ts`, and use exactly the same ones in a Google Business Profile.
+
+The text about approvals was checked on 25 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). Check it again before the release and once a year.
+
+## Slow or old devices
+
+The movement must be smooth on every device, without a loss of picture quality on devices that are quick enough. These parts take care of it:
+
+- **Drawing in two steps** (`lib/room/steps.ts`). The entrance and the services wall are worked out once for every pixel. Only the edges between two things are worked out again, more finely. This is up to four times quicker than before and looks the same.
+- **Keeping pace** (`lib/room/pace.ts`). The page asks the graphics card when it has finished a picture. If the card is late, the page leaves one picture out instead of letting them queue, and then draws with fewer pixels. Edges in the entrance and the services wall stay as sharp as the screen. The office is drawn smaller only while the visitor walks. While only light and shadows move, every second picture is enough, which saves battery.
+- **A film in layers** (`lib/tour/film.ts`). If the video decoder or the connection is slow, the walk uses every second, fourth or eighth picture and works out the views in between. So it never waits and never jumps. All pictures follow as soon as there is time.
+- **A quiet start** (`lib/room/programs.ts`, `surfaces.ts`). Drawing code and surfaces are prepared in small parts, so that the page can always be scrolled.
+- **Recovery** (`lib/room/context.ts`). If the browser takes the graphics card or the decoder away, the scene starts again at the same place. After three losses the plain page takes over.
+
+A film needs a new file name whenever its content changes, because browsers keep the old one.
+
+Some visitors get a plain page with the same pictures and text instead: reduced motion, screens under 560px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
 
 ## Differences from Stitch
 
@@ -66,30 +117,51 @@ Approved on 24 December 2026:
 - The designer's note "UI Concept States · Static Frames · Replaceable Placeholders" is removed.
 - The header is transparent over the hero.
 
-Made on 25 December 2026 and waiting for the owner's review:
+Approved on 25 December 2026:
 
-- The hero shows the entrance instead of the finished office. The entrance, hallway and four stages are one full-screen scene instead of separate sections.
+- The headline and the page title say "UAE" instead of "Dubai & UAE", because Dubai is part of the UAE. The same change was made in About, Enquiry and the footer.
+- The gallery and its menu link are left out.
+- The hallway has a small reception lobby, with the name above the second doors and a card reader beside them. The sign shows the name in the header (`header.brand`), which is not confirmed yet.
+
+Made on 25 December 2026. The owner has confirmed the design as a whole. The new texts in this list still need the owner's approval before release:
+
+- The hero shows the entrance instead of the finished office.
+- The four build states are replaced by four rooms: Office hall, Cabins, Meeting room and Senior office. The room names are the owner's. The descriptions of rooms 01 to 03 come from the Stitch gallery, the one of room 04 from its finished stage.
+- "Four rooms of one office." is new text. It is visible only on the plain page; screen readers get it everywhere.
 - Headlines use the same font but are much larger. Buttons, header and mobile menu are restyled.
-- "Four build states of the same room." is visible only on the plain page. Screen readers get it everywhere.
-- The section's small label, and the stage titles next to the thumbnails, are left out.
-- Picture labels reuse phrases from the stage descriptions.
-- The stage 04 label reads "Stage 04 of 04 · Completed" instead of "Still Poster & Fallback".
-- Stitch's designer notes, file names, display-mode switch, finish options and duplicate thumbnails are left out.
-- "Skip the transformation" is new text, shown only to keyboard users. "Open the doors" is new text on the card reader, heard only with a screen reader.
+- Stitch's designer notes, file names, display-mode switch, finish options, stage labels and duplicate thumbnails are left out.
+- In the moving version of Services, the service titles are much larger. Wording and fonts are the Stitch ones.
+- The page title for search engines, the Questions section, the four service pages, "More about this service" and the error page are new text.
+- About leaves out the placeholders for brand and licence, and adds a short text about Duotek Group from its own website.
+- Enquiry leaves out the placeholder address, email and phone number. It links to the contact page of Duotek Group instead. The example name in the form is left out.
+- The tab icon is a simple pair of oak doors, not a logo.
+- "Skip the walk through the office" is new text, shown only to keyboard users. "Open the doors" is new text on the card reader, heard only with a screen reader.
 
 ## Checked on 25 December 2026
 
-Checked in desktop Chrome on an Apple M2, including emulated phone and tablet sizes from 360 x 640 to 2560 x 1080: the walk in, layout, text contrast (WCAG AA), keyboard order, menu, links, fallbacks and frame rate (about 60 per second).
+Checked in desktop Chrome on an Apple M2, including emulated phone and tablet sizes from 360 x 640 to 2560 x 1080: the walk in, the services wall, all sections and service pages, layout, text contrast (WCAG AA), keyboard order, menu, links, titles and structured data, fallbacks, recovery and frame rate (60 per second).
 
-Not checked: Safari, Firefox, real phones, slower computers and screen readers.
+Slow devices were imitated on the same computer: drawing repeated up to 34 times, scripts slowed down up to 6 times, and a video decoder limited to between 45 and 120 pictures per second. Scrolling through the walk and the services at 1.6 screens per second:
+
+| Imitated device | Before | Now |
+| --- | --- | --- |
+| Cheap phone, office | 12 jumps | no jumps |
+| Cheap phone, services | 47 pictures per second, longest stop 117 ms | 59 per second, longest stop 50 ms |
+| Weak laptop, office | 5 jumps | no jumps |
+| Weak laptop, services | 50 pictures per second, longest stop 117 ms | 60 per second, longest stop 33 ms |
+
+The reception lobby in the hallway was added after these measurements. It needs about a quarter more drawing time than the plain wall did. With the same imitated devices, and with a very weak phone, the hallway shows 58 to 60 pictures per second.
+
+The whole home page was also opened in WebKit 27.2, the engine of Safari and of the browsers on iPhones, at a wide and a phone size. Everything appeared and moved, without an error. Speed was not measured there.
+
+Not checked: Safari itself, Firefox, real phones, real slow computers and screen readers. The imitation cannot replace a real device, so try the preview on the phones and laptops that matter.
 
 ## Open items
 
-- Navigation and enquiry links other than "Transformation" point to sections that do not exist yet.
-- There is no enquiry form, recipient or delivery service.
+- The four services come from the Stitch draft and are not confirmed by the owner.
+- The enquiry form has no recipient or delivery service. There is no privacy notice yet; it is needed before the form sends anything.
 - The division name, logo and service claims are not confirmed. The card reader hints at access control, so confirm the ELV scope before release.
-- The four stage images are approved as working images only. Final renders from one 3D model are recommended before launch.
-- After "Transformation" is clicked, reloading the page returns to stage 01 instead of the last scroll position.
+- The hero still says "One architectural room, evolved from bare concrete shell…" and the menu still says "Transformation". Both describe the earlier design and wait for the owner's decision.
 - Arabic would need additional fonts and a right-to-left layout.
-- There is no favicon; it depends on the approved logo.
-- Search indexing is switched off until release approval.
+- The tab icon and the preview picture should be replaced once the logo is approved.
+- Search indexing is switched off until release approval, see "Search engines".
