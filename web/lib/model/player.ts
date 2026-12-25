@@ -21,6 +21,9 @@ uniform vec3 page;
 out vec4 color;
 void main() {
   vec3 model = mix(texture(first, v).rgb, texture(second, v).rgb, share);
+  // Compression can leave the empty ground one step darker than the page. Such small differences go.
+  vec3 off = abs(model - page);
+  model = mix(page, model, smoothstep(0.005, 0.016, max(off.r, max(off.g, off.b))));
   // The film fades into the page, so that its edges never show.
   vec2 edge = min(v, 1.0 - v);
   color = vec4(mix(page, model, smoothstep(0.0, 0.03, min(edge.x, edge.y))), 1.0);

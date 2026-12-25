@@ -3,21 +3,17 @@
 <title>Entrance light bake</title>
 <canvas id="c"></canvas>
 <script>
-// Path-traces the soft light in the walk-in scene and stores it as small pictures.
-// ?scene=entrance: the wall outside. The upper half holds daylight and the warm line of light
-//   above the wall with closed doors, the lower half the light that falls out of open doors.
-// ?scene=hall: the hallway, with daylight from the left, a line of light in the ceiling and
-//   light that has bounced from the sunny floor and wall.
+// Path-traces the soft light at the entrance and stores it as a small picture. The upper half holds
+// daylight and the warm line of light above the wall with closed doors, the lower half the light
+// that falls out of open doors.
 // Sizes are metres and must match web/lib/room/door.ts. Direct sun is added live, not here.
 const params = new URLSearchParams(location.search);
-const HALL = params.get("scene") === "hall";
-const W = 512, H = HALL ? 256 : 1024, MAX = 2.0;
+const W = 512, H = 1024, MAX = 2.0;
 const PASSES = Number(params.get("passes") ?? 220), SPP = 16;
 const QUAD = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
-const SCENES = {
-  entrance: {
-    hit: `const float TOP = 4.6, CANOPY = .9;
+const SCENE = {
+  hit: `const float TOP = 4.6, CANOPY = .9;
 bool hit(vec3 ro, vec3 rd, bool open, out vec3 p, out vec3 n, out vec3 col, out float glow){
   float t = 1e9; glow = 0.; n = vec3(0.); col = vec3(0.);
   box(ro, rd, vec3(-14., 0., -.35), vec3(-1.1, TOP, 0.), STONE, t, n, col);
@@ -33,7 +29,7 @@ bool hit(vec3 ro, vec3 rd, bool open, out vec3 p, out vec3 n, out vec3 col, out 
   p += n * 1e-3;
   return true;
 }`,
-    lamp: `// The warm line of light in the gap between canopy and wall.
+  lamp: `// The warm line of light in the gap between canopy and wall.
 vec3 slot(vec3 p, vec3 n, bool open){
   if (open) return vec3(0.);
   vec3 q = vec3(clamp(p.x + tan((rnd() - .5) * 3.0) * max(TOP - p.y, .05), -13.5, 13.5), TOP - .002, mix(.03, .13, rnd()));
@@ -45,88 +41,19 @@ vec3 slot(vec3 p, vec3 n, bool open){
   float h = max(TOP - p.y, .05), dx = q.x - p.x, pdf = h / (3.0 * (h * h + dx * dx));
   return vec3(1., .74, .46) * 9. * c * cl / r2 * .1 / pdf / 3.14159;
 }`,
-    texels: `if (a.x < 384 && a.y < 224) { p = vec3(q.x / 384. * 8., q.y / 224. * TOP, .001); n = vec3(0., 0., 1.); }
+  texels: `if (a.x < 384 && a.y < 224) { p = vec3(q.x / 384. * 8., q.y / 224. * TOP, .001); n = vec3(0., 0., 1.); }
     else if (a.x < 256 && a.y >= 240 && a.y < 496) { float w = (q.y - 240.) / 256.; p = vec3(q.x / 256. * 8., .001, 12. * w * w + .002); n = vec3(0., 1., 0.); }
     else if (a.x >= 400 && a.x < 464 && a.y < 192) { p = vec3((q.x - 400.) / 64. * 1.099, q.y / 192. * 3.199, -.199); n = vec3(0., 0., 1.); }
     else if (a.x >= 472 && a.x < 504 && a.y < 192) { p = vec3(1.099, q.y / 192. * 3.199, -.199 + (q.x - 472.) / 32. * .199); n = vec3(-1., 0., 0.); }`,
-  },
-  hall: {
-    hit: `const float WIDE = 1.5, HIGH = 3.4, END = 9., BACK = 2.07, N0 = -2.63, N1 = -8.17, NTOP = 2.77;   // N: the niche with the bench
-const vec3 SUN = normalize(vec3(-.66, .50, .38)), SUNLIGHT = vec3(1.0, .87, .70) * 1.12;
-bool hit(vec3 ro, vec3 rd, bool open, out vec3 p, out vec3 n, out vec3 col, out float glow){
-  float t = 1e9; glow = 0.; n = vec3(0.); col = vec3(0.);
-  box(ro, rd, vec3(-60., -1., -60.), vec3(2.4, 0., 40.), PAVING, t, n, col);
-  box(ro, rd, vec3(-1.8, HIGH, -END), vec3(2.4, 3.6, -.2), WHITE, t, n, col);
-  box(ro, rd, vec3(WIDE, 0., N0), vec3(2.4, HIGH, -.2), STONE, t, n, col);
-  box(ro, rd, vec3(WIDE, 0., -END), vec3(2.4, HIGH, N1), STONE, t, n, col);
-  box(ro, rd, vec3(WIDE, NTOP, N1), vec3(2.4, HIGH, N0), STONE, t, n, col);
-  box(ro, rd, vec3(BACK, 0., N1), vec3(2.4, NTOP, N0), OAK * .8, t, n, col);               // slats and the gaps between them
-  box(ro, rd, vec3(1.57, .27, -7.28), vec3(BACK, .47, -3.52), FABRIC, t, n, col);
-  box(ro, rd, vec3(1.925, .47, -7.28), vec3(BACK, .88, -3.52), FABRIC, t, n, col);
-  box(ro, rd, vec3(1.60, .13, -7.28), vec3(BACK, .27, -3.52), OAK * 1.25, t, n, col);
-  box(ro, rd, vec3(1.70, 0., -7.28), vec3(BACK, .13, -3.52), METAL, t, n, col);
-  box(ro, rd, vec3(1.53, 0., -3.50), vec3(BACK, .54, N0), METAL, t, n, col);
-  box(ro, rd, vec3(1.53, 0., N1), vec3(BACK, .54, -7.30), METAL, t, n, col);
-  box(ro, rd, vec3(-1.8, 3., -END), vec3(-WIDE, HIGH, -.2), WHITE, t, n, col);
-  box(ro, rd, vec3(-1.8, 0., -1.1), vec3(-WIDE, 3., -.2), STONE, t, n, col);
-  box(ro, rd, vec3(-1.8, 0., -END), vec3(-WIDE, 3., -8.3), STONE, t, n, col);
-  for (int i = 1; i < 9; i++) { float z = -1.1 - .8 * float(i); box(ro, rd, vec3(-1.8, 0., z - .08), vec3(-WIDE, 3., z), OAK * 1.25, t, n, col); }
-  box(ro, rd, vec3(-1.8, 0., -.35), vec3(2.4, HIGH, -.2), STONE, t, n, col);
-  box(ro, rd, vec3(-1.8, 0., -9.3), vec3(2.4, HIGH, -END), OAK * 1.25, t, n, col);
-  // The two plants: clouds of leaves that let some of the light through.
-  for (int i = 0; i < 2; i++) {
-    vec3 r = vec3(.36, .70, .36), a = (ro - vec3(1.72, 1.24, i == 0 ? -7.72 : -3.08)) / r, b = rd / r; float A = dot(b, b), B = dot(a, b), D = B * B - A * (dot(a, a) - 1.);
-    if (D > 0.) { D = sqrt(D); float s = max((-B - D) / A, 0.) - log(max(rnd(), 1e-6)) / 2.6; if (s < (-B + D) / A && s < t) { t = s; n = -rd; col = vec3(.07, .11, .04); } }
-  }
-  if (t > 1e8) return false;
-  p = ro + rd * t;
-  // The niche is lined with oak.
-  if (p.x > WIDE + .002 && p.x < BACK - .002 && ((n.z > .5 && p.z < N1 + .002) || (n.y < -.5 && p.y > NTOP - .002 && p.y < NTOP + .002))) col = OAK * 1.25;
-  // The ribbed glass doors glow softly with the light of the room behind them.
-  if (p.z < -END + .001 && abs(p.x) < .95 && p.y < 2.8 && n.z > .5) glow = 1.;
-  p += n * 1e-3;
-  return true;
-}`,
-    lamp: `vec3 slot(vec3 p, vec3 n, bool open){
-  // Line of light along the middle of the ceiling.
-  vec3 q = vec3((rnd() - .5) * .05, HIGH - .002, mix(-.6, -8.8, rnd())), l = q - p;
-  float r2 = dot(l, l), r = sqrt(r2); l /= r;
-  float c = max(dot(n, l), 0.) * max(l.y, 0.); vec3 hp, hn, hc, sum = vec3(0.); float g;
-  if (c > 0. && !(hit(p, l, false, hp, hn, hc, g) && length(hp - p) < r - .01)) sum += vec3(1., .82, .60) * 5. * c / max(r2, .02) * .05 * 8.2 / 3.14159;
-  // Line of light at the top of the niche. Near points are asked for more often.
-  vec2 h = vec2(2.0325 - p.x, NTOP - .004 - p.y); float d = max(length(h), .012), a0 = atan((N1 + .06 - p.z) / d), a1 = atan((N0 - .06 - p.z) / d);
-  q = vec3(2.0325 + (rnd() - .5) * .025, NTOP - .004, p.z + tan(mix(a0, a1, rnd())) * d); l = q - p; float dz = l.z; r2 = dot(l, l); r = sqrt(r2); l /= r;
-  c = max(dot(n, l), 0.) * max(l.y, 0.);
-  if (c > 0. && !(hit(p, l, false, hp, hn, hc, g) && length(hp - p) < r - .006)) sum += vec3(1., .80, .56) * 26. * c / max(r2, 1e-4) * .025 * (a1 - a0) * (d * d + dz * dz) / d / 3.14159;
-  // Sun on surfaces that then light the others. The first surface gets its sun live.
-  if (bounced) { float s = dot(n, SUN); if (s > 0. && !hit(p, SUN, false, hp, hn, hc, g)) sum += SUNLIGHT * s; }
-  return sum;
-}`,
-    texels: `if (a.y < 256 && a.x < 304 && a.x % 104 < 96) {
-      float w = (q.x - float(a.x / 104) * 104.) / 96., z = mix(-.351, -8.999, q.y / 256.); int k = a.x / 104;
-      if (k == 0) { p = vec3(mix(-1.499, 1.499, w), .001, z); n = vec3(0., 1., 0.); }
-      else if (k == 1) { p = vec3(mix(-1.499, 1.499, w), 3.399, z); n = vec3(0., -1., 0.); }
-      else { p = vec3(1.499, mix(.001, 3.399, w), z); n = vec3(-1., 0., 0.); }
-    }
-    else if (a.x >= 312 && a.x < 408 && a.y < 109) { p = vec3(mix(-1.499, 1.499, (q.x - 312.) / 96.), mix(.001, 3.399, q.y / 109.), -8.999); n = vec3(0., 0., 1.); }
-    else if (a.x >= 416 && a.x < 448 && a.y < 109) { p = vec3(mix(-1.501, -1.799, (q.x - 416.) / 32.), mix(.001, 2.999, q.y / 109.), -4.299); n = vec3(0., 0., 1.); }
-    else if (a.x >= 456 && a.x < 472 && a.y < 109) { p = vec3(-1.499, mix(.001, 3.399, q.y / 109.), -4.34); n = vec3(1., 0., 0.); }
-    // The niche: its slats, its far side and its head. Heights are finer near the line of light.
-    else if (a.x >= 312 && a.x < 440 && a.y >= 120 && a.y < 216) { p = vec3(BACK - .001, NTOP * (1. - fall((q.y - 120.) / 96.)), mix(N1, N0, (q.x - 312.) / 128.)); n = vec3(-1., 0., 0.); }
-    else if (a.x >= 448 && a.x < 472 && a.y >= 120 && a.y < 216) { p = vec3(mix(1.501, BACK - .001, (q.x - 448.) / 24.), NTOP * (1. - fall((q.y - 120.) / 96.)), N1 + .001); n = vec3(0., 0., 1.); }
-    else if (a.x >= 312 && a.x < 440 && a.y >= 224 && a.y < 248) { p = vec3(mix(1.501, BACK - .001, (q.y - 224.) / 24.), NTOP - .001, mix(N1, N0, (q.x - 312.) / 128.)); n = vec3(0., -1., 0.); }`,
-  },
 };
-const SCENE = SCENES[HALL ? "hall" : "entrance"];
 const TRACE = `#version 300 es
 precision highp float; precision highp int;
 out vec4 o; uniform sampler2D uSum; uniform int uPass;
-uvec4 s; bool bounced = false;
+uvec4 s;
 uint next(){ s = s * 1664525u + 1013904223u; s.x += s.y*s.w; s.y += s.z*s.x; s.z += s.x*s.y; s.w += s.y*s.z; s ^= s >> 16u;
   s.x += s.y*s.w; s.y += s.z*s.x; s.z += s.x*s.y; s.w += s.y*s.z; return s.x; }
 float rnd(){ return float(next()) * (1. / 4294967296.); }
-const vec3 STONE = vec3(.70,.64,.56), PAVING = vec3(.66,.62,.56), OAK = vec3(.42,.27,.15), METAL = vec3(.05), WHITE = vec3(.82,.80,.77), FABRIC = vec3(.70,.65,.57);
-float fall(float w){ return clamp(.25 * w + .75 * w * w, .0005, .9995); }
+const vec3 STONE = vec3(.70,.64,.56), PAVING = vec3(.66,.62,.56), OAK = vec3(.42,.27,.15), METAL = vec3(.05), WHITE = vec3(.82,.80,.77);
 void box(vec3 ro, vec3 rd, vec3 a, vec3 b, vec3 c, inout float t, inout vec3 n, inout vec3 col){
   vec3 i = 1. / rd, x = (a - ro) * i, y = (b - ro) * i, l = min(x, y), h = max(x, y);
   float e = max(max(l.x, l.y), l.z), f = min(min(h.x, h.y), h.z);
@@ -144,13 +71,12 @@ vec3 sky(vec3 d){
 }
 ${SCENE.lamp}
 vec3 gather(vec3 p, vec3 n, bool open){
-  bounced = false;
   vec3 sum = slot(p, n, open), through = vec3(1.);
   for (int b = 0; b < 6; b++) {
     vec3 d = cosine(n), hp, hn, col; float glow;
     if (!hit(p, d, open, hp, hn, col, glow)) { if (!open) sum += through * sky(d); break; }
-    if (glow > 0.) { sum += through * ${HALL ? "vec3(.62, .61, .58)" : "1."}; break; }
-    through *= col; p = hp; n = hn; bounced = true;
+    if (glow > 0.) { sum += through * 1.; break; }
+    through *= col; p = hp; n = hn;
     sum += through * slot(p, n, open);
   }
   return sum;

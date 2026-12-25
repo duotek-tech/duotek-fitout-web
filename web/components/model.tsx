@@ -5,7 +5,7 @@ import { createModel, FRAMES } from "@/lib/model/player";
 import { canPlay } from "@/lib/tour/film";
 
 /** A new film needs a new name, because browsers keep the old one. */
-const FILM = "/model/model-2.bin";
+const FILM = "/model/model-3.bin";
 /** Width of a picture in the film. */
 const WIDTH = 1200;
 

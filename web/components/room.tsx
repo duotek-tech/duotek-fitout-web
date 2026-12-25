@@ -2,19 +2,17 @@
 
 import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { header, hero, tour } from "@/content/home";
+import { hero, tour } from "@/content/home";
 import { type DoorFrame, onScreen, READER } from "@/lib/room/door";
 import { watchContext } from "@/lib/room/context";
-import { isPinned, isWallHere, PINNED_QUERY, ROOM_ID, wallSlide } from "@/lib/room/pinned";
+import { isPinned, isWallHere, PINNED_QUERY, ROOM_ID, smallScreen, wallSlide } from "@/lib/room/pinned";
 import { createRoomRenderer } from "@/lib/room/renderer";
 import {
+  atEntrance,
   frameAt,
-  inHallway,
   openAt,
   partAt,
   phaseAt,
-  secondAt,
-  SENSOR,
   standAt,
   stepAt,
   TALL,
@@ -23,12 +21,9 @@ import {
 } from "@/lib/room/timeline";
 import { canPlay } from "@/lib/tour/film";
 import entranceLight from "@/public/room/entrance-light.webp";
-import hallLight from "@/public/room/hall-light.webp";
 import entranceTall from "@/public/room/entrance-tall.webp";
 import entrance from "@/public/room/entrance.webp";
-import lobbySmall from "@/public/room/lobby-small.webp";
-import lobby from "@/public/room/lobby.webp";
-import glimpse from "@/public/tour/glimpse.webp";
+import receptionPicture from "@/public/tour/00-reception.webp";
 import hallPicture from "@/public/tour/01-hall.webp";
 import cabinPicture from "@/public/tour/02-cabins.webp";
 import meetingPicture from "@/public/tour/03-meeting.webp";
@@ -36,13 +31,15 @@ import seniorPicture from "@/public/tour/04-senior.webp";
 import { Icon } from "./icons";
 import { Words } from "./words";
 
-const pictures = [hallPicture, cabinPicture, meetingPicture, seniorPicture];
+const pictures = [receptionPicture, hallPicture, cabinPicture, meetingPicture, seniorPicture];
 /** Files in public/tour. A new film needs a new name, because browsers keep the old one. */
-const FILMS = { wide: "/tour/walk-wide-4.bin", tall: "/tour/walk-tall-5.bin" };
+const FILMS = { wide: "/tour/walk-wide-6.bin", tall: "/tour/walk-tall-6.bin" };
 /** The card is read, the doors slide, and the visitor walks in. */
 const READ_SECONDS = 0.45;
 const SLIDE_SECONDS = 1.7;
-const WALK_SECONDS = 17;
+const WALK_SECONDS = 19;
+/** Until the film has arrived, the visitor stops here, in front of the closed doors. */
+const WAIT = 0.45;
 const label = "font-label text-label-sm uppercase";
 const order = (index: number) => ({ "--i": index }) as CSSProperties;
 const copyState = (block: number, phase: number) =>
@@ -72,7 +69,7 @@ export function Room() {
     /** Turns the walk into the plain page with pictures and text. */
     const giveUp = () => {
       room.dataset.static = "";
-      // The doors only introduce the live scene. The plain page opens on the finished office.
+      // The doors only introduce the live scene. The plain page opens on the finished reception.
       room.querySelectorAll<HTMLSourceElement>("picture source").forEach((source) => {
         source.media = "not all";
       });
@@ -93,18 +90,19 @@ export function Room() {
       id={ROOM_ID}
       ref={roomRef}
       aria-labelledby="room-title"
-      className="relative bg-surface text-on-surface pinned:h-[815svh] pinned:bg-[#cdc2b2]"
+      className="relative bg-surface text-on-surface pinned:h-[calc(715svh+var(--screen))] pinned:bg-[#cdc2b2]"
     >
-      <div id="hero" className="absolute top-0" />
-      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(255svh+80px)]" />
+      {/* As tall as the small screen: the unit of scrolling, see smallScreen(). */}
+      <div id="hero" className="pointer-events-none absolute top-0 h-svh w-0" />
+      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(132svh+80px)]" />
 
-      <div className="pinned:sticky pinned:top-0 pinned:h-svh pinned:overflow-hidden">
+      <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-hidden">
         <picture>
           <source media={`${PINNED_QUERY} and (max-aspect-ratio: 9/10)`} srcSet={entranceTall.src} />
           <source media={PINNED_QUERY} srcSet={entrance.src} />
           {/* The scene swaps this still for the live canvas, which next/image cannot express. */}
           <img
-            src={hallPicture.src}
+            src={receptionPicture.src}
             alt={hero.imageAlt}
             fetchPriority="high"
             className="room-poster absolute inset-x-0 top-0 h-[max(100svh,560px)] w-full object-cover pinned:h-full"
@@ -125,7 +123,7 @@ export function Room() {
         {/* Hero */}
         <div
           data-copy={copyState(0, phase)}
-          className="hero-copy room-gutter relative z-10 flex min-h-[max(100svh,560px)] flex-col justify-end pt-32 pb-8 text-on-primary lg:pb-10 pinned:pointer-events-none pinned:absolute pinned:inset-0 pinned:min-h-0"
+          className="hero-copy room-gutter relative z-10 flex min-h-[max(100svh,560px)] flex-col justify-end pt-32 pb-8 text-on-primary lg:pb-10 pinned:pointer-events-none pinned:absolute pinned:inset-x-0 pinned:top-0 pinned:h-svh pinned:min-h-0"
         >
           <p className={`${label} hero-label rise mb-5 text-secondary-container lg:mb-7`}>{hero.divisionLabel}</p>
           <h1 className="type-hero max-w-[9.6em] font-display font-semibold">
@@ -172,7 +170,7 @@ export function Room() {
         </h2>
         <a
           href="#services"
-          className="sr-only z-30 rounded-sm bg-surface text-label-lg text-on-surface focus:not-sr-only focus:absolute focus:right-5 focus:bottom-24 focus:px-gutter-md focus:py-2"
+          className="sr-only z-30 rounded-sm bg-surface text-label-lg text-on-surface focus:not-sr-only focus:absolute focus:right-5 focus:bottom-24 pinned:focus:bottom-[calc(var(--screen)-100svh+6rem)] focus:px-gutter-md focus:py-2"
         >
           {tour.skipLink}
         </a>
@@ -180,11 +178,11 @@ export function Room() {
         {/* Each room has a small sign, like the plate beside a door. */}
         <ol role="list" className="room-gutter grid gap-gutter-xl py-section md:grid-cols-2 pinned:contents">
           {tour.rooms.map((room, index) => (
-            <li key={room.name} data-copy={copyState(index + 1, phase)} className="sign">
+            <li key={room.name} data-copy={copyState(index + 1, phase)} className={index === 0 ? "sign md:col-span-2" : "sign"}>
               <Image
                 src={pictures[index]}
                 alt={room.alt}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes={index === 0 ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
                 quality={85}
                 className="mb-gutter-md h-auto w-full pinned:hidden"
               />
@@ -238,10 +236,6 @@ function play(
         canvas,
         {
           light: entranceLight.src,
-          hall: hallLight.src,
-          glimpse: glimpse.src,
-          lobby: (box.width < 600 ? lobbySmall : lobby).src,
-          sign: header.brand,
           film: upright ? FILMS.tall : FILMS.wide,
           keep: 20,
         },
@@ -264,6 +258,7 @@ function play(
   let visible = true;
   let width = 1;
   let height = 1;
+  let unit = 1; // pixels of scrolling for one step of the walk
   let roof = 0;
   let floor = 0;
   let beside = 0;
@@ -276,7 +271,7 @@ function play(
   let started = 0;
   let phase = -1;
 
-  const passed = () => -room.getBoundingClientRect().top / height;
+  const passed = () => -room.getBoundingClientRect().top / unit;
   const scrolled = () => Math.min(TRAVEL, Math.max(0, passed()));
   const resize = () => {
     const box = canvas.getBoundingClientRect();
@@ -288,6 +283,7 @@ function play(
     }
     width = box.width;
     height = box.height;
+    unit = smallScreen();
     scene.resize(width * quality, height * quality);
     // Upright screens: the doors stand between the concept label and the headline, or next
     // to the label if that space is too low. offsetTop ignores the animation of the text.
@@ -311,7 +307,7 @@ function play(
 
   // The entrance: a card is read, then the doors slide by themselves.
   const reader = room.querySelector<HTMLElement>("[data-reader]")!;
-  const door = { granted: 0, slide: 0, second: 0 };
+  const door = { granted: 0, slide: 0 };
   const glide = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
   let walk: { from: number; start: number } | null = null;
   const stopWalk = () => {
@@ -346,13 +342,19 @@ function play(
       // Walk at a calm, even pace. Any scroll, touch or key gives control back.
       const t = Math.min(1, Math.max(0, (now - walk.start) / 1000 - READ_SECONDS) / WALK_SECONDS);
       const goal = walk.from + ((TRAVEL - walk.from) * walkAt(t)) / TRAVEL;
-      // Wait in the hallway, or where the visitor is, if the film has not arrived yet.
-      const { place } = stand(goal);
-      if (place > SENSOR && !scene.has(frameAt(place, aspect) + 12)) walk.start += dt * 1000;
-      else window.scrollTo({ top: room.offsetTop + goal * height, behavior: "instant" });
+      // Wait where the visitor is if the film has not arrived yet.
+      if (goal > WAIT && !scene.has(frameAt(stand(goal).place, aspect) + 12)) walk.start += dt * 1000;
+      else window.scrollTo({ top: room.offsetTop + goal * unit, behavior: "instant" });
       if (t >= 1) stopWalk();
     }
-    u += (scrolled() - u) * (1 - Math.exp(-dt / 0.12));
+    const isOpen = scene.has(0);
+    // After a reload half way, the still picture stays until the film can show that place.
+    if (!started && !isOpen && scrolled() > WAIT) {
+      last = now;
+      return;
+    }
+    if (!started) u = scrolled();
+    u += ((isOpen ? scrolled() : Math.min(WAIT, scrolled())) - u) * (1 - Math.exp(-dt / 0.12));
     const seconds = now / 1000;
 
     const nextPhase = phaseAt(u);
@@ -379,20 +381,18 @@ function play(
     Object.assign(seen, pointer);
 
     const { place, ...view } = stand(u);
-    const hallway = inHallway(place, aspect);
+    const outside = atEntrance(place, aspect);
     const target = frameAt(place, aspect);
     const near = walk !== null || u > 0.06;
-    const forced = openAt(u);
-    if (hallway) {
+    const forced = isOpen ? openAt(u) : 0;
+    if (outside) {
       door.granted = forced > 0 ? 1 : Math.min(1, Math.max(0, door.granted + (near ? dt : -dt) / (READ_SECONDS * 0.4)));
-      const ready = near && (door.granted === 1 || door.slide > 0);
+      // The doors stay shut until there is a room to show behind them.
+      const ready = isOpen && near && (door.granted === 1 || door.slide > 0);
       const waited = !walk || now - walk.start > READ_SECONDS * 1000;
       door.slide = Math.min(1, Math.max(0, door.slide + (near ? (ready && waited ? dt : 0) : -dt) / SLIDE_SECONDS));
-      // The glass doors stay shut until there is an office to show behind them.
-      const here = scene.has(target + 2);
-      door.second = Math.min(1, Math.max(0, door.second + (here && place > SENSOR ? dt : -dt) / SLIDE_SECONDS));
     } else {
-      door.slide = door.granted = door.second = 1;
+      door.slide = door.granted = 1;
     }
     reader.dataset.state = u > 0.26 ? "gone" : door.granted > 0.5 ? "open" : "waiting";
 
@@ -407,11 +407,10 @@ function play(
       z,
     ];
     let entranceFrame: DoorFrame | undefined;
-    if (hallway) {
+    if (outside) {
       entranceFrame = {
         ...view,
         open: Math.max(glide(door.slide), forced),
-        second: scene.has(target + 2) ? Math.max(glide(door.second), secondAt(place)) : 0,
         granted: door.granted * door.granted * (3 - 2 * door.granted),
         age: (now - started) / 1000,
       };
@@ -425,7 +424,7 @@ function play(
       !walk &&
       Math.abs(stood - u) < 5e-4 &&
       Math.abs(pointer.x - eased.x) + Math.abs(pointer.y - eased.y) < 0.004 &&
-      [door.granted, door.slide, door.second].every((value) => value === 0 || value === 1) &&
+      [door.granted, door.slide].every((value) => value === 0 || value === 1) &&
       Math.abs(scene.shown() - target) < 0.01;
     scene.render({
       film: target,

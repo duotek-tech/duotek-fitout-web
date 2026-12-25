@@ -3,7 +3,7 @@ import sys; ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 from office import *
 import office
 mode, name, folder, samples = ARGS[0], ARGS[1], ARGS[2], int(ARGS[3]); tall = name == "tall"; shape = path.TALL if tall else path.WIDE
-first, last = (int(ARGS[4]), int(ARGS[5])) if len(ARGS) > 5 else (0, path.count(tall) - 1)
+first, last = (int(ARGS[4]), int(ARGS[5])) if len(ARGS) > 5 else (0, len(path.film(tall)[0]) - 1)
 os.makedirs(folder, exist_ok=True); build(); sky(0, 3.2, 11); settings(samples, .08, 100, .45); cam = camera(shape); s = bpy.context.scene
 keys, film = path.film(tall)
 if mode == "keys": jobs = [(f"{folder}/key-{i:03d}", keys[i]) for i in range(first, last + 1)]
@@ -29,10 +29,10 @@ print("jobs", len(jobs), flush=True); t0 = time.time()
 for n, (file, y) in enumerate(jobs):
     out = file + (".png" if mode == "keys" else ".exr")
     if os.path.exists(out): continue
-    move(y); aim(cam, *path.pose(y, tall)); r = s.render; d = 9.0 - y; r.use_border = False
+    move(y); aim(cam, *path.pose(y, tall)); r = s.render; d = -y; r.use_border = False
     if mode == "depth": r.resolution_percentage = 200 if "filmz" in file else 100
-    if d > 1.2:   # only what shows through the hallway doors, with a margin
-        w = shape["size"][0] / shape["size"][1]; half = .95 / (d * shape["lens"] * w) * 1.1 + .015; up, down = shape["aim"] - (2.8 - 1.6) / (d * shape["lens"]) * 1.1, shape["aim"] + 1.6 / (d * shape["lens"]) * 1.05
+    if d > 1.2:   # only what shows through the front doors, also from a step beside the walk
+        w = shape["size"][0] / shape["size"][1]; half = 2.4 / (d * shape["lens"] * w) + .015; up, down = shape["aim"] - (3.2 - 1.6) / (d * shape["lens"]) * 1.1, shape["aim"] + 1.6 / (d * shape["lens"]) * 1.05
         r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x = max(0, .5 - half), min(1, .5 + half); r.border_min_y, r.border_max_y = max(0, 1 - down), min(1, 1 - up)
     r.filepath = file; r.use_file_extension = True; t = time.time(); bpy.ops.render.render(write_still=True)
     if n % 8 == 0 or len(jobs) < 40: print(os.path.basename(file), round(y, 2), round(time.time() - t, 1), "s, total", round(time.time() - t0), flush=True)

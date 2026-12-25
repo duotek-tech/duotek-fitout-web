@@ -6,9 +6,10 @@ import sys; ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 from office import *
 import office
 CUT = 2.62                                               # everything above is taken away
-Y0, Y1 = 9.1, 35.1
+Y0, Y1 = -.2, 35.1
 REST = (54, 118, 206, 270)                               # frames where a phase is complete; 30 per second
 LAST = REST[-1]
+env = lambda n, d: float(os.environ.get(n, d))
 ease = lambda t: (lambda c: c * c * (3 - 2 * c))(min(1.0, max(0.0, t)))
 out3 = lambda t: 1 - (1 - min(1.0, max(0.0, t))) ** 3
 span = lambda f, a, b: min(1.0, max(0.0, (f - a) / (b - a)))
@@ -18,7 +19,7 @@ span = lambda f, a, b: min(1.0, max(0.0, (f - a) / (b - a)))
 DECOR = {"vase1", "vase2", "vase4", "stack", "pachira", "pot4", "leafA", "leafB", "laptop", "cup", "tumbler", "pad", "frameA", "booksA", "booksB", "booksC", "desklamp", "floorlamp", "planter", "planterdark"}
 GONE = {"pendant", "disc", "tree", "shrubA", "shrubB"}
 FLOORS = {"floor", "carpet", "carpetwarm", "oakfloor"}
-FRONT = ((9.3, 22.0), (22.06, 28.2), (28.4, 34.8))       # the outside windows, from and to
+FRONT = ((.5, 9.0), (9.3, 22.0), (22.06, 28.2), (28.4, 34.8))       # the outside windows, from and to
 
 
 def kind(o):
@@ -26,6 +27,7 @@ def kind(o):
     name = o.name.split(".")[0]; mats = [m.name for m in o.data.materials]; m = mats[0] if mats else ""
     lo = min((o.matrix_world @ Vector(c)).z for c in o.bound_box); hi = max((o.matrix_world @ Vector(c)).z for c in o.bound_box)
     mid = sum(((o.matrix_world @ Vector(c)) for c in o.bound_box), Vector()) / 8
+    if name == "letters": return "decor"
     if name in GONE or lo > 2.02: return "gone"
     if name in DECOR: return "decor"
     if name in KIT: return "furniture"
@@ -36,6 +38,7 @@ def kind(o):
     if abs(mid.x + 3.0) < 1.4 and 17.9 < mid.y < 18.4 and hi < .7: return "furniture"            # the planter between the desks
     if m == "blacksoft" and mid.y > 28 and abs(mid.x + 2.35) < 1.3 and lo > .9: return "decor"   # the screen
     if m == "black" and hi - lo < 1.6 and min(o.dimensions[:]) < .04 and max(o.dimensions[:]) < 1.9 and lo > .9: return "decor"   # picture frames
+    if 9.3 < mid.y < 10.9 and lo > .85 and max(o.dimensions[:]) < .5: return "decor"             # what stands on the coffee point
     if o.get("shell"): return "shell"
     return "wall"
 
@@ -58,27 +61,27 @@ def stage():
     t = M["concrete"].node_tree; b = t.nodes["Principled BSDF"]; pos = new(t, "NewGeometry").outputs["Position"]
     k = math_(t, "ADD", .80, math_(t, "MULTIPLY", new(t, "TexNoise", {"Vector": pos, "Scale": .7, "Detail": 8.0, "Roughness": .62}).outputs[0], .42)); t.links.new(new(t, "VectorMath", {0: (.56, .545, .52), "Scale": k}, operation="SCALE").outputs[0], b.inputs["Base Color"])
     shell = [box(-5.35, 5.35, Y0 - .05, Y1 + .05, -.42, -.012, "concrete", .02),
-             box(2.16, 5.2, 22.1, 28.2, 0, CUT, "concrete", .01), box(3.36, 5.2, 28.2, 34.9, 0, CUT, "concrete", .01), box(5.12, 5.22, 9.3, 22.1, 0, CUT, "concrete", .005)]
+             box(2.16, 5.2, 22.1, 28.2, 0, CUT, "concrete", .01), box(3.36, 5.2, 28.2, 34.9, 0, CUT, "concrete", .01), box(5.12, 5.22, 9.3, 22.1, 0, CUT, "concrete", .005), box(3.90, 5.2, .05, 9.0, 0, CUT, "concrete", .01)]
     for y0, y1 in FRONT:
         n = max(1, round((y1 - y0) / 1.55)); frame("y", -5.0, y0, y1, 0, CUT, [y0 + (y1 - y0) * i / n for i in range(n + 1)], .055, .16)
-    for x0, x1 in ((-5.1, -.95), (.95, 5.2)): shell.append(box(x0, x1, 9.12, 9.3, -.02, .34, "concrete", .01))     # the front wall, cut low
+    for x0, x1 in ((-5.1, -1.1), (1.1, 3.9)): shell.append(box(x0, x1, .05, .35, -.02, .34, "concrete", .01))     # the front wall, cut low
     for y in (9.45, 15.6, 21.9, 28.3, 34.75): shell.append(box(-4.99, -4.55, y - .22, y + .22, 0, CUT, "concrete", .01))
-    zones = [prism(rounded(*z, .12, 5), 0, .035, "zone" + m, .008, 2) for z, m in (((-4.4, 1.2, 9.7, 14.1), "A"), ((-4.4, 1.2, 14.6, 21.7), "D"), ((2.0, 4.9, 14.9, 18.1), "B"), ((2.0, 4.9, 18.5, 21.7), "B"), ((1.9, 4.9, 9.7, 14.1), "A"), ((-4.6, 1.7, 22.4, 27.9), "C"), ((-4.6, 2.9, 28.7, 34.4), "D"))]
+    zones = [prism(rounded(*z, .12, 5), 0, .035, "zone" + m, .008, 2) for z, m in (((-4.4, 1.2, 9.7, 14.1), "A"), ((-4.4, 1.2, 14.6, 21.7), "D"), ((2.0, 4.9, 14.9, 18.1), "B"), ((2.0, 4.9, 18.5, 21.7), "B"), ((2.0, 4.9, 11.2, 14.4), "B"), ((-4.4, 3.2, .8, 8.6), "A"), ((-4.6, 1.7, 22.4, 27.9), "C"), ((-4.6, 2.9, 28.7, 34.4), "D"))]
     beam = [box(-5.2, 5.2, -.02, .02, .0, .05, "beam"), box(5.08, 5.12, -.02, .02, 0, CUT, "beam"), box(-5.16, -5.12, -.02, .02, 0, CUT, "beam")]
     # Building services: a main duct with branches, a cable tray and pipes.
     ducts = []
     def duct(x0, x1, y0, y1, z0, z1, m="zinc"): ducts.append(box(x0, x1, y0, y1, z0, z1, m, .012))
-    for i in range(16): duct(.42, 1.02, 9.9 + i * 1.5, 9.9 + i * 1.5 + 1.47, 2.72, 3.10)
-    for i in range(17): ducts.append(box(.38, 1.06, 9.86 + i * 1.5, 9.90 + i * 1.5, 2.69, 3.13, "zinc", .004))
-    for y in (12.0, 16.4, 20.0, 25.1, 31.6):
+    for i in range(22): duct(.42, 1.02, .9 + i * 1.5, .9 + i * 1.5 + 1.47, 2.72, 3.10)
+    for i in range(23): ducts.append(box(.38, 1.06, .86 + i * 1.5, .90 + i * 1.5, 2.69, 3.13, "zinc", .004))
+    for y in (4.6, 12.0, 16.4, 20.0, 25.1, 31.6):
         for i in range(3): duct(-3.9 + i * 1.44, -3.9 + i * 1.44 + 1.41, y - .17, y + .17, 2.78, 3.04)
         for x in (-3.6, -1.6): ducts.append(prism(rounded(x - .30, x + .30, y - .30, y + .30, .03, 3), 2.62, 2.78, "tray", .006, 2))
-    for y in (16.5, 20.1):
+    for y in (12.9, 16.5, 20.1):
         for i in range(2): duct(1.02 + i * 1.44, 1.02 + i * 1.44 + 1.41, y - .15, y + .15, 2.78, 3.02)
         ducts.append(prism(rounded(3.1, 3.7, y - .30, y + .30, .03, 3), 2.62, 2.78, "tray", .006, 2))
-    for x in (1.36, 1.66): duct(x - .012, x + .012, 9.8, 34.2, 2.84, 2.92, "tray")
-    for i in range(82): duct(1.36, 1.66, 9.85 + i * .3, 9.89 + i * .3, 2.84, 2.86, "tray")
-    for x, m in ((-.05, "copper"), (.12, "copper"), (.27, "tray")): ducts.append(tube([(x, 9.8, 2.94), (x, 34.2, 2.94)], .038, m, smooth=False))
+    for x in (1.36, 1.66): duct(x - .012, x + .012, 0.8, 34.2, 2.84, 2.92, "tray")
+    for i in range(112): duct(1.36, 1.66, .85 + i * .3, .89 + i * .3, 2.84, 2.86, "tray")
+    for x, m in ((-.05, "copper"), (.12, "copper"), (.27, "tray")): ducts.append(tube([(x, .8, 2.94), (x, 34.2, 2.94)], .038, m, smooth=False))
     return shell, zones, beam, ducts
 
 
@@ -137,7 +140,7 @@ def view(f, cam):
     """A slow turn around the model. It stands still while a phase is on show."""
     turn = 0
     for (p, q), size in zip(((0, REST[0]), (REST[0], REST[1]), (REST[1], REST[2]), (REST[2], REST[3])), (5, 6, 7, 6)): turn += size * ease(span(f, p, q))
-    a = math.radians(-148 + turn); up = math.radians(41); far = 70; at = Vector((0, 22.05, .55))
+    a = math.radians(-142 + turn); up = math.radians(43); far = 70; at = Vector((-1, 15.0, .55))
     cam.location = at + far * Vector((math.cos(a) * math.cos(up), math.sin(a) * math.cos(up), math.sin(up))); cam.rotation_euler = (at - cam.location).to_track_quat("-Z", "Y").to_euler()
 
 
@@ -170,8 +173,9 @@ def only_glass():
 
 
 def save(file):
-    office.outdoors = lambda: None; office.windows = lambda *a: None; build(); bpy.context.view_layer.update()
+    office.outdoors = office.garden = lambda: None; office.windows = lambda *a: None; build(); office.front(); bpy.context.view_layer.update()
     for o in [o for o in bpy.data.objects if (o.type == "LIGHT" and o.data.cycles.is_portal) or not o.visible_camera and o.type != "LIGHT"]: bpy.data.objects.remove(o)
+    for o in office.GO: bpy.data.objects.remove(o)
     for o in list(bpy.data.objects):
         k = kind(o)
         if k == "gone": bpy.data.objects.remove(o); continue
@@ -189,7 +193,7 @@ def save(file):
 
 
 if __name__ == "__main__":
-    mode, folder, width, samples = ARGS[0], ARGS[1], int(ARGS[2]), int(ARGS[3]); t = time.time(); env = lambda n, d: float(os.environ.get(n, d)); blend_file = os.path.join(HERE, "out", "model.blend")
+    mode, folder, width, samples = ARGS[0], ARGS[1], int(ARGS[2]), int(ARGS[3]); t = time.time(); blend_file = os.path.join(HERE, "out", "model.blend")
     if mode == "save" or not os.path.exists(blend_file): save(blend_file)
     if mode == "save": print("saved", round(time.time() - t, 1)); sys.exit()
     bpy.ops.wm.open_mainfile(filepath=blend_file); bpy.context.view_layer.update(); s = bpy.context.scene
@@ -197,7 +201,7 @@ if __name__ == "__main__":
     office.SUN = Vector((-.62, -.36, .70)).normalized(); sky(0, env("SKY", 1.5), env("SUNP", 6)); warm()
     settings(samples, .06, 100, env("EV", -.3)); s.render.film_transparent = True
     s.view_settings.look = os.environ.get("LOOK", "AgX - High Contrast"); c = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", c); s.collection.objects.link(cam); s.camera = cam; s.render.resolution_x, s.render.resolution_y = width, round(width * .8 / 2) * 2
-    c.sensor_fit = "HORIZONTAL"; c.sensor_width = 36; c.lens = 36 * 70 / env("WIDE", 29.5); c.clip_start = 1; c.clip_end = 300; s.render.image_settings.color_mode = "RGBA"
+    c.sensor_fit = "HORIZONTAL"; c.sensor_width = 36; c.lens = 36 * 70 / env("WIDE", 36); c.clip_start = 1; c.clip_end = 300; s.render.image_settings.color_mode = "RGBA"
     s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 3; os.makedirs(folder, exist_ok=True)
     if mode == "glass": only_glass(); parts = beam = []
     print("ready", round(time.time() - t, 1), {k: sum(p.k == k for p in parts) for k in sorted({p.k for p in parts})}, flush=True); t0 = time.time()

@@ -1,8 +1,8 @@
-import { type DoorFrame, HALL, SECOND } from "./door";
+import { type DoorFrame, OPENING } from "./door";
 import track from "@/public/tour/track.json";
 
-// One walk: through the front doors, down the hallway, and on through the office. The unit
-// of "u" is one screen height of scrolling. The section in components/room.tsx is
+// One walk: through the front doors, across the reception, and on through the office. The unit
+// of "u" is one screen height of scrolling, see smallScreen() in pinned.ts. The section in components/room.tsx is
 // TRAVEL + 2 screens tall. "Place" is the distance walked, in metres from the front doors.
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -41,9 +41,11 @@ const BEYOND = 1.5;
 /** Seconds of walking are short where there is little to see, and longer in every room. */
 const WALK: readonly Key[] = [
   [THRESHOLD, -NEAR],
-  [2.1, 8.1],
-  [2.55, 11.1],
-  [2.85, 12.2],
+  [1.25, 1.9],
+  [1.7, 4.6],
+  [2.1, 7.7],
+  [2.55, 10],
+  [2.85, 10.9],
   [3.45, 15.4],
   [3.8, 17.1],
   [4.4, 21.8],
@@ -53,21 +55,19 @@ const WALK: readonly Key[] = [
   [6.15, track.finish],
 ];
 
-/** The whole walk, and the moment the visitor stands in the hall. */
+/** The whole walk, and the moment the visitor reaches the glass doors of the office. */
 export const TRAVEL = 6.15;
 export const LEAD = 2.1;
 /** The header steps aside while the visitor walks. */
 export const DOORWAY = 0.16;
-/** The glass doors open by themselves from this place on, and at the latest while passing. */
-export const SENSOR = 3.4;
-export const secondAt = (place: number) => smooth(4.6, 7, place);
-/** The same for the front doors, by scroll position. */
+/** The front doors open by themselves near the start, and at the latest while the visitor scrolls. */
 export const openAt = (u: number) => smooth(0.16, 0.5, u);
 
 /** When each text is on show: the hero, then the sign of each room. */
 const COPY = [
   [-1, 0.08],
-  [2.2, 2.95],
+  [1.15, 1.9],
+  [2.3, 2.95],
   [3.2, 3.95],
   [4.5, 5.2],
   [5.68, 99],
@@ -133,30 +133,30 @@ export function standAt(
   const place = u <= THRESHOLD ? BEYOND - (start + BEYOND) * Math.pow(ratio, walk) : curve(WALK, u, speed);
 
   const eye: DoorFrame["eye"] = [(0.5 - column) * width * (1 - smooth(0, 0.62, walk)), EYE, -place];
-  // On a narrow screen the visitor glances at the lobby on the right while passing it.
-  const glance = 0.16 * clamp((TALL - aspect) / 0.35) * smooth(0.4, 0.85, u) * (1 - smooth(1.2, 1.75, u));
-  const aim: DoorFrame["aim"] = [0.5 - glance, mix(ground - EYE / height, track.aim, smooth(0.1, 0.9, walk))];
-  return { eye, aim, lens: mix(LENS, lensFor(aspect), smooth(0.3, 1.5, u)), place };
+  const aim: DoorFrame["aim"] = [0.5, mix(ground - EYE / height, track.aim, smooth(0.1, 0.9, walk))];
+  return { eye, aim, lens: mix(LENS, lensFor(aspect), smooth(0.25, 1.15, u)), place };
 }
 
-/** True until the frame of the glass doors has passed the edges of the screen. */
-export function inHallway(place: number, aspect: number) {
+/** True until the frame of the front doors has passed the edges of the screen. */
+export function atEntrance(place: number, aspect: number) {
   const lens = lensFor(aspect);
-  const gone = Math.min((2 * SECOND.half) / (lens * aspect), (SECOND.height - EYE) / (lens * track.aim), EYE / (lens * (1 - track.aim)));
-  return HALL.end + SECOND.depth - place > gone * 0.94;
+  const gone = Math.min((2 * OPENING.half) / (lens * aspect), (OPENING.height - EYE) / (lens * track.aim), EYE / (lens * (1 - track.aim)));
+  return OPENING.depth - place > gone * 0.94;
 }
 
 /**
  * The part of the film that fills the screen: its centre and its size, from 0 to 1. Both are
- * seen from the same spot, so the office stands still behind the frame of the glass doors.
+ * seen from the same spot, so the reception stands still behind the frame of the front doors.
  */
 export function partAt(view: Pick<DoorFrame, "eye" | "aim" | "lens">, aspect: number) {
   const { lens, width, height, places } = shot(aspect);
-  // Before the film starts, the office is still further away.
-  const near = 1 + Math.max(0, places[0] + view.eye[2]) / 10;
+  // Before the film starts, the reception is still further away. Its back wall keeps the right size.
+  const early = Math.max(0, places[0] + view.eye[2]);
+  const wall = Math.max(8, BACK_WALL + view.eye[2] - early);
+  const near = 1 + early / wall;
   const size = [(view.lens * aspect * near) / ((lens * width) / height), (view.lens * near) / lens];
-  // Leaning turns the view a little, as if it stayed on something eight metres away.
-  const turn = (1 - lean(view.eye[2])) / 8;
+  // Leaning turns the view a little, as if it stayed on the back wall, or inside on something eight metres away.
+  const turn = (1 - lean(view.eye[2])) / wall;
   const slip = [(view.eye[0] * turn) / ((lens * width) / height), (-(view.eye[1] - EYE) * turn) / lens];
   return {
     size,
@@ -164,12 +164,14 @@ export function partAt(view: Pick<DoorFrame, "eye" | "aim" | "lens">, aspect: nu
   };
 }
 
+/** Where the wall behind the reception desk stands, in metres from the front doors. */
+const BACK_WALL = 9.1;
 /**
- * How much of the leaning is a real step to the side: all of it in the hallway, so that the
- * office moves correctly behind the door frame, and little in the office, where thin things
- * stand close by and a turn looks cleaner.
+ * How much of the leaning is a real step to the side: a little inside. In front of the doors the
+ * visitor stands far beside the walk. A picture that is moved so much would tear at thin lamps and
+ * frames, so there it stays whole.
  */
-const lean = (z: number) => 1 - 0.85 * smooth(8, 9.2, -z);
+const lean = (z: number) => 0.15 * smooth(-1.5, 0.3, -z);
 /** The step to the right of the walk and above it, in metres. */
 export const stepAt = ({ eye }: Pick<DoorFrame, "eye">): [number, number] => [
   eye[0] * lean(eye[2]),
@@ -182,11 +184,11 @@ export const stepAt = ({ eye }: Pick<DoorFrame, "eye">): [number, number] => [
  */
 const PACE: readonly Key[] = [
   [0, 0],
-  [0.16, THRESHOLD],
-  [0.36, LEAD],
-  [0.54, 3.3],
-  [0.7, 4.3],
-  [0.84, 5.2],
+  [0.15, THRESHOLD],
+  [0.4, LEAD],
+  [0.57, 3.3],
+  [0.72, 4.3],
+  [0.85, 5.2],
   [1, TRAVEL],
 ];
 export const walkAt = (time: number) => curve(PACE, time, 1.5);

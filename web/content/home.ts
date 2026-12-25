@@ -7,7 +7,7 @@ export const metadata = {
   title: "Office Fit-Out in the UAE, from Shell to Workspace",
   description:
     "Office fit-out in the UAE from bare shell to finished workspace: strip-out, MEP, partitions, joinery, approvals and handover. A proposed Duotek Group division.",
-  previewAlt: "Office hall with a reception desk, oak slats and desks along the windows. Concept visualisation.",
+  previewAlt: "Reception with a limestone desk, oak slats and a waiting area, and glass doors to the office. Concept visualisation.",
 } as const;
 
 export const header = {
@@ -31,7 +31,7 @@ export const hero = {
   /** Changed at the owner's request, see README.md. */
   intro:
     "Walk through one finished office, where coordinated MEP engineering, acoustic partitioning and bespoke joinery come together in a calm, enduring workspace.",
-  sequenceCta: { label: "Explore 01–04 Sequence", href: "#office-tour" },
+  sequenceCta: { label: "Explore 01–05 Sequence", href: "#office-tour" },
   enquiryCta: { label: "Request Consultation", href: "#enquiry" },
   /** Read out by screen readers only. New text, not from Stitch. */
   doorLabel: "Open the doors",
@@ -75,34 +75,41 @@ export const services = {
   ],
 } as const;
 
-// The walk through the office. The room names are the owner's. The descriptions of rooms 01 to
-// 03 come from the Stitch gallery, the one of room 04 from its finished stage. The 3D model
-// in assets/concepts/office-tour-v1 is built to match them. The title is new.
+// The walk through the office. The room names are the owner's. The descriptions of
+// Reception, Cabins and Meeting room come from the Stitch gallery, the one of Senior office from its
+// finished stage. The 3D model in assets/concepts/office-tour-v1 is built to match them. The title is new.
 export const tour = {
-  title: "Four rooms of one office.",
+  title: "Five rooms of one office.",
   cta: { label: "Discuss Fit-Out Scope", href: "#enquiry" },
   skipLink: "Skip the walk through the office",
   rooms: [
     {
       number: "01",
-      name: "Office hall",
+      name: "Reception",
       description: "Monolithic honed limestone desk paired with vertical oak timber slats and neutral bouclé seating.",
-      alt: "Office hall with a limestone reception desk, oak slats, a lounge and workstations along the windows",
+      alt: "Reception with a limestone desk, oak slats, a waiting area with a sofa and armchairs, and glass doors to the office",
     },
     {
       number: "02",
+      name: "Office hall",
+      // New text, not from Stitch. Approved by the owner on 26 December 2026.
+      description: "Open workspace along the garden windows, with a lounge under oak baffles and glass-fronted cabins beside it.",
+      alt: "Office hall with a lounge and workstations along the garden windows, and a glass meeting room at the far end",
+    },
+    {
+      number: "03",
       name: "Cabins",
       description: "Quiet collaboration suite balancing upholstered acoustic panels with natural daylight.",
       alt: "Glass-fronted cabin with a round table, four chairs and upholstered acoustic wall panels",
     },
     {
-      number: "03",
+      number: "04",
       name: "Meeting room",
       description: "Double-glazed acoustic partitions, rift-cut oak table, and honed limestone feature wall.",
       alt: "Meeting room with a long oak table, pale chairs, a screen and a limestone wall",
     },
     {
-      number: "04",
+      number: "05",
       name: "Senior office",
       description:
         "Completed contemporary Dubai executive workspace in honed warm limestone, natural rift-cut oak joinery, matte charcoal framing, and neutral upholstery.",

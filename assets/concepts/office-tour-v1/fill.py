@@ -6,7 +6,7 @@ import torch.nn.functional as F
 import path
 name, folder = sys.argv[1:3]; tall = name == "tall"; shape = path.TALL if tall else path.WIDE; W, H = shape["size"]; lens, aim = shape["lens"], shape["aim"]; asp = W / H
 keys, film = path.film(tall); first, last = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, len(film) - 1); dev = "mps"
-TRAVEL = (-1.70, -1.68); os.makedirs(f"{folder}/film", exist_ok=True)
+TRAVEL = (-1.66, -1.70, -1.68); os.makedirs(f"{folder}/film", exist_ok=True)
 
 
 def exr(file):
@@ -28,11 +28,6 @@ def key(k):
     return cache[k]
 
 
-def shift(y, index, x):
-    """How far a sliding door has moved, for its own pixels. The door is told apart by its place on the walk."""
-    a, b = path.doors(y); return a * TRAVEL[0], b * TRAVEL[1]
-
-
 ys, xs = torch.meshgrid((torch.arange(2 * H, device=dev) + .5) / (2 * H), (torch.arange(2 * W, device=dev) + .5) / (2 * W), indexing="ij")
 t0 = time.time()
 for f in range(first, last + 1):
@@ -48,8 +43,8 @@ for f in range(first, last + 1):
         if not os.path.exists(f"{folder}/key-{k:03d}.png"): continue
         near = 1 - abs(k - k0 - here) / 1.7
         if near <= 0: continue
-        img, kz, kn = key(k); kx, ky, kh, kt = path.pose(keys[k], tall); kth = math.radians(kt); theirs = path.doors(keys[k])
-        move = torch.where(idx > .5, torch.where(py < 25, (theirs[0] - mine[0]) * TRAVEL[0], (theirs[1] - mine[1]) * TRAVEL[1]), 0.0)
+        img, kz, kn = key(k); kx, ky, kh, kt = path.pose(keys[k], tall); kth = math.radians(kt); theirs = path.doors(keys[k]); ways = [(b - a) * way for a, b, way in zip(mine, theirs, TRAVEL)]
+        move = torch.where(idx > .5, torch.where(py < 12, ways[0], torch.where(py < 25, ways[1], ways[2])), 0.0)
         dx, dy = px + move - kx, py - ky; xx = math.cos(kth) * dx - math.sin(kth) * dy; zz = math.sin(kth) * dx + math.cos(kth) * dy
         safe = zz.clamp(min=.05); u = xx / (safe * lens * asp) + .5; v = aim - (pz - kh) / (safe * lens)
         grid = torch.stack((u * 2 - 1, v * 2 - 1), -1)[None]

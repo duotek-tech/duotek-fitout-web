@@ -1,8 +1,8 @@
-// Draws the whole walk on one WebGL2 canvas: the film of the office from lib/tour/film.ts,
-// and in front of it the entrance, hallway and glass doors from door.ts.
+// Draws the whole walk on one WebGL2 canvas: the film of the reception and the office from
+// lib/tour/film.ts, and in front of it the entrance from door.ts.
 
 import { createFilm } from "../tour/film";
-import { createDoor, type DoorFrame, HALL, onScreen, SECOND } from "./door";
+import { createDoor, type DoorFrame, onScreen, OPENING } from "./door";
 import { createPace } from "./pace";
 import { createPrograms, type Program } from "./programs";
 
@@ -111,7 +111,7 @@ void main(){
   }
   if (part < .996) c += colour(uA, a.xy) * (1. - part);
   else c /= part;
-  // The same fine grain as in the hallway.
+  // The same fine grain as at the entrance.
   c += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .016;
   o = vec4(c, 1.);
 }`;
@@ -126,19 +126,12 @@ export type Frame = {
   time: number;
   /** The visitor is not walking, so there is time for the best picture. */
   stands: boolean;
-  /** The entrance and the hallway, until the visitor has left them. */
+  /** The entrance, until the visitor has passed it. */
   door?: DoorFrame;
 };
 
 export type Sources = {
   light: string;
-  hall: string;
-  /** A tiny picture of the office, seen through the ribbed glass. */
-  glimpse: string;
-  /** The cushions and plants of the lobby in the hallway. */
-  lobby: string;
-  /** The name above the glass doors. */
-  sign: string;
   film: string;
   /** How many decoded film frames to keep. */
   keep: number;
@@ -157,7 +150,7 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: Sources, 
   const started = programs.start(OFFICE);
   let office: Program;
   const abort = new AbortController();
-  const door = createDoor(gl, programs, sources, abort.signal);
+  const door = createDoor(gl, programs, sources.light, abort.signal);
   let film: ReturnType<typeof createFilm> | undefined;
   let shown = -1;
   // Small graphics chips draw the office with fewer pixels while the visitor walks.
@@ -198,7 +191,7 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: Sources, 
     const [across, down] = [Math.round(canvas.width * size), Math.round(canvas.height * size)];
     if (size < 1) bindSmall();
     gl.viewport(0, 0, across, down);
-    if (picture && table && (!frame.door || frame.door.second > 0)) {
+    if (picture && table && (!frame.door || frame.door.open > 0)) {
       const { poses, view, tile, width, height, lens, aim } = table;
       shown = picture.position;
       gl.useProgram(office.program);
@@ -241,8 +234,8 @@ export function createRoomRenderer(canvas: HTMLCanvasElement, sources: Sources, 
       if (frame.door) {
         // Only the doorway shows the office, so the rest need not be drawn.
         const aspect = canvas.width / canvas.height;
-        const [left, bottom] = onScreen(frame.door, aspect, -SECOND.half, 0, -HALL.end);
-        const [right, top] = onScreen(frame.door, aspect, SECOND.half, SECOND.height, -HALL.end);
+        const [left, bottom] = onScreen(frame.door, aspect, -OPENING.half, 0, -OPENING.depth);
+        const [right, top] = onScreen(frame.door, aspect, OPENING.half, OPENING.height, -OPENING.depth);
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(
           Math.floor(left * across) - 2,

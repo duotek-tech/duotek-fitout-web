@@ -144,7 +144,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
           data-open={open}
-          className="menu fixed inset-0 flex h-dvh flex-col justify-end overflow-y-auto bg-[#08090a] pt-24 pb-10 text-on-primary lg:hidden"
+          className="menu fixed inset-x-0 top-0 flex h-(--screen) flex-col justify-end overflow-y-auto bg-[#08090a] pt-24 pb-[calc(var(--screen)-100svh+2.5rem)] text-on-primary lg:hidden"
         >
           <ul role="list" className="room-gutter">
             {header.nav.map((item, index) => (

@@ -12,12 +12,14 @@ from grade import grade
 from fractions import Fraction
 name, folder, target, crf = sys.argv[1:5]; tall = name == "tall"; shape = path.TALL if tall else path.WIDE; _, places = path.film(tall)
 w, H = shape["size"]; tw, th = w // 5, H // 5; h = H + th; group = 8; ORDER = [0, 4, 2, 6, 1, 3, 5, 7]
-SLIDE = (-1.70, -1.68)   # how far the two doors move, as in office.py
+SLIDE = (-1.66, -1.70, -1.68)   # how far the three doors move, as in office.py
+PLACE = (9.32, 21.905, 28.27)    # and where they stand
+next_door = lambda y: 0 if y < 9.3 else 1 if y < 23 else 2
 
 
 def pose(y):
     """Place across and along the office, turn, slide of the doors, and where the next door stands. The doors never move at the same time."""
-    x, _, _, turn = path.pose(y, tall); a, b = path.doors(y); return x, y, math.radians(turn), a * SLIDE[0] + b * SLIDE[1], 21.905 if y < 23 else 28.27
+    x, _, _, turn = path.pose(y, tall); n = next_door(y); return x, y, math.radians(turn), path.doors(y)[n] * SLIDE[n], PLACE[n]
 
 
 def tiles(i):
@@ -28,7 +30,7 @@ def tiles(i):
     if index.ndim == 3: index = index[..., 0]
     z = np.where(z <= 0, 500, z); n = z.shape[1] // tw; x, y, turn, *_ = pose(places[i])
     along = y - math.sin(turn) * ((np.arange(z.shape[1]) + .5) / z.shape[1] - .5)[None] * shape["lens"] * w / H * z + math.cos(turn) * z
-    door = (index > .5) & ((along < 25) == (y < 23)); tile = lambda a: a[:th * n, :tw * n].reshape(th, n, tw, n)
+    door = (index > .5) & (np.digitize(along, (12, 25)) == next_door(y)); tile = lambda a: a[:th * n, :tw * n].reshape(th, n, tw, n)
     return np.sqrt(np.clip(.35 / tile(z).min((1, 3)), 0, 1)), tile(door).max((1, 3))
 
 

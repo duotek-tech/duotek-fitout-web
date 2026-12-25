@@ -2,9 +2,9 @@
 
 Status: draft implementation. Not approved for release. It is a concept for the management to review and may only be shown as a closed preview, see "Preview on Vercel".
 
-The visitor opens a pair of doors, walks along a hallway with a small reception lobby and, through a second pair of doors, into a finished office: the hall, the cabins, the meeting room and the senior office.
+The visitor opens a pair of doors and stands in a wide reception with a waiting area. Sliding glass doors lead on into a finished office: the hall, the cabins, the meeting room and the senior office.
 
-The owner confirmed this design on 25 December 2026. It was built on the `walk-through` branch and then merged into `main`. The first design, a bare room with four building stages, is in the history at commit `f3c1148`. The second design is on the `sliding-panels` branch. Neither is part of this version.
+The owner confirmed this design on 25 December 2026. It was built on the `walk-through` branch and then merged into `main`. The first design, a bare room with four building stages, is in the history at commit `f3c1148`. The second design is on the `sliding-panels` branch. Neither is part of this version. On 26 December 2026 the owner asked for a wide reception in place of the narrow hallway, a third cabin where the reception had been, and a first view of the lounge and the desks in the office hall. The version with the hallway is commit `cf74689`, also kept as the branch `backup-main-2026-12-26`.
 
 ## Setup
 
@@ -26,7 +26,7 @@ No environment variables are needed for development. Two settings matter only fo
 - `content/services.ts`: the text of the four service pages.
 - `app/globals.css`: colours, type sizes and spacing from the Stitch design system, plus the styles for the live scene.
 - `app/fonts/`: Syne, Instrument Sans and Fira Code, served by this site, with their OFL licences. Only the Latin character set is included.
-- `components/room.tsx`: the hero, the entrance, the four rooms and the code that runs the walk.
+- `components/room.tsx`: the hero, the entrance, the five rooms and the code that runs the walk.
 - `components/services.tsx`: the services wall after the senior office.
 - `components/process.tsx`, `about.tsx`, `questions.tsx`, `enquiry.tsx`, `site-footer.tsx`: the rest of the home page.
 - `components/model.tsx`: the office as a model that builds itself, in Process and on the service pages. `lib/model/player.ts` plays its film.
@@ -36,31 +36,33 @@ No environment variables are needed for development. Two settings matter only fo
 - `components/words.tsx`: headings that move word by word. Screen readers get the plain sentence.
 - `components/site-header.tsx`: header and full-screen mobile menu.
 - `lib/room/timeline.ts`: where the visitor stands at each scroll position, and when each text shows. Change timing here.
-- `lib/room/door.ts`: draws the entrance, the hallway with its lobby and the second doors as a small 3D scene. See `../assets/concepts/entrance-v1/README.md`.
+- `lib/room/door.ts`: draws the entrance as a small 3D scene. See `../assets/concepts/entrance-v1/README.md`.
 - `lib/room/surfaces.ts`: the stone, oak and leaf shadows used by the entrance and the services wall.
 - `lib/services/`: the services wall. `path.ts` holds its scroll positions, `bays.ts` the shapes in its openings and `wall.ts` the drawing code. See `../assets/concepts/services-v1/README.md`.
 - `lib/room/renderer.ts`: puts the entrance and the walk through the office together with WebGL2. It uses no 3D or animation library.
 - `lib/tour/film.ts`: shows any picture of the walk at once, forwards or backwards, with the browser's own video decoder (WebCodecs).
 - `lib/room/pace.ts`, `steps.ts`, `programs.ts` and `context.ts`: keep the movement smooth on slow devices, see "Slow or old devices".
-- `public/tour/`: the walk through the 3D office, for wide and upright screens, and still pictures of the four rooms. See `../assets/concepts/office-tour-v1/README.md`.
+- `public/tour/`: the walk through the reception and the 3D office, for wide and upright screens, and still pictures of the five rooms. See `../assets/concepts/office-tour-v1/README.md`.
 - `public/model/`: the film of the model and a still picture of each phase, from the same 3D office.
 - `public/about/`: three close pictures of the 3D office, and the stone wall behind the enquiry form.
 - `public/preview.jpg`: the picture that shared links show.
 - `lib/room/pinned.ts`: when the live scene may run. Keep it in step with the `pinned` variant in `globals.css`.
-- `public/room/`: the light and still pictures of the entrance, and the cushions and plants of the lobby.
+- `public/room/`: the light and still pictures of the entrance.
 
 The design reference is `../stitch_duotek_interior_fit_out_ui/`. The earlier draft in `../site/` is preserved and not used here.
 
 ## How the walk behaves
 
 1. The page opens in front of a sunlit stone wall with closed oak doors and a card reader. The headline stands on the wall, or on the floor in front of the doors on upright screens.
-2. Pressing the card reader, or "Explore 01–04 Sequence", turns its light green. The doors slide open and the visitor walks through the whole office, to the senior office at the end. This takes about seventeen seconds. Any scroll, touch or key stops the walk.
-3. The hallway has sunlight falling between oak fins. On the right is a small reception lobby: a niche with oak slats, a bench, plants and soft light. On upright screens the visitor looks a little to the right while passing it. The division name stands in metal letters above the ribbed glass doors at the end. These open by themselves onto the office, and the card reader beside them turns green. They wait if the office has not loaded yet.
-4. The visitor passes the reception, the desks and the cabins, goes through a sliding glass door into the meeting room, and through an oak door into the senior office. A small sign names each room.
+2. Pressing the card reader, or "Explore 01–05 Sequence", turns its light green. The doors slide open and the visitor walks through the whole office, to the senior office at the end. This takes about nineteen seconds. Any scroll, touch or key stops the walk.
+3. The doors open onto the reception, a room of about 8.6 by 8.7 metres: a waiting area with a sofa and armchairs at the garden window on the left, a limestone desk under an oak ceiling on the right, and the name in metal letters behind it. On upright screens the visitor looks at the waiting area first and then at the desk. If the reception has not loaded yet, the doors stay closed until it has.
+4. The card reader on the stone wall turns green, and clear glass doors slide open. The visitor first sees the lounge, the desks and the garden windows of the office hall, then turns to the three cabins, goes through a sliding glass door into the meeting room, and through an oak door into the senior office. A small sign names each room.
 5. Scrolling does the same at the visitor's own speed, in both directions. The whole walk is about six screens of scrolling.
 6. The header steps aside during the walk. Scrolling up, the mouse near the top of the screen, or the keyboard brings it back.
 
-The office is one 3D model. The page plays a true camera walk through it as the visitor scrolls. Each picture also tells how far away everything is, so the page can show the exact view between two pictures and the office stays steady at any speed.
+Phone browsers hide their bars while the visitor scrolls. The full-screen pictures are therefore as tall as the largest screen (`--screen` in `app/globals.css`), and phones get some spare height below that. Texts and the length of scrolling follow the small screen, so nothing jumps when the bars come and go.
+
+The reception and the office are one 3D model. The page plays a true camera walk through it as the visitor scrolls. Each picture also tells how far away everything is, so the page can show the exact view between two pictures and the office stays steady at any speed.
 
 ## How the services wall behaves
 
@@ -133,14 +135,18 @@ Approved on 25 December 2026:
 
 - The headline and the page title say "UAE" instead of "Dubai & UAE", because Dubai is part of the UAE. The same change was made in About, Enquiry and the footer.
 - The gallery and its menu link are left out.
-- The hallway has a small reception lobby, with the name above the second doors and a card reader beside them. The sign shows the name in the header (`header.brand`), which is not confirmed yet.
+
+Asked for by the owner on 26 December 2026:
+
+- A wide reception with a waiting area takes the place of the hallway, also in the model in Process. It is room 01, with the Stitch text about the limestone desk, which described the old reception in the office hall. The letters on its wall show the name in the header, which is not confirmed yet. They are part of the film, so a new name needs a new film.
+- The office hall is now room 02 and has a new text, which the owner approved. The rooms after it moved up by one, and the button says "Explore 01–05 Sequence".
 
 Made on 25 December 2026. The owner has confirmed the design as a whole. The new texts in this list still need the owner's approval before release:
 
 - The hero shows the entrance instead of the finished office.
 - The hero text and the first word in the menu described the first design, so the owner asked for new ones. "One architectural room, evolved from bare concrete shell…" is now "Walk through one finished office…", and "Transformation" is now "Office Tour". The address of that part is `#office-tour`.
-- The four build states are replaced by four rooms: Office hall, Cabins, Meeting room and Senior office. The room names are the owner's. The descriptions of rooms 01 to 03 come from the Stitch gallery, the one of room 04 from its finished stage.
-- "Four rooms of one office." is new text. It is visible only on the plain page; screen readers get it everywhere.
+- The four build states are replaced by rooms: Reception, Office hall, Cabins, Meeting room and Senior office. The room names are the owner's. The descriptions of Reception, Cabins and Meeting room come from the Stitch gallery, the one of Senior office from its finished stage. The one of Office hall is new.
+- "Five rooms of one office." is new text. It is visible only on the plain page; screen readers get it everywhere.
 - Headlines use the same font but are much larger. Buttons, header and mobile menu are restyled.
 - Stitch's designer notes, file names, display-mode switch, finish options, stage labels and duplicate thumbnails are left out.
 - In the moving version of Services, the service titles are much larger. Wording and fonts are the Stitch ones.
@@ -150,24 +156,22 @@ Made on 25 December 2026. The owner has confirmed the design as a whole. The new
 - The tab icon is a simple pair of oak doors, not a logo.
 - "Skip the walk through the office" is new text, shown only to keyboard users. "Open the doors" is new text on the card reader, heard only with a screen reader.
 
-## Checked on 25 December 2026
+## Checked on 26 December 2026
 
-Checked in desktop Chrome on an Apple M2, including emulated phone and tablet sizes from 360 x 640 to 2560 x 1080: the walk in, the services wall, all sections and service pages, layout, text contrast (WCAG AA), keyboard order, menu, links, titles and structured data, fallbacks, recovery and frame rate (60 per second).
+Checked in desktop Chrome on an Apple M2, including emulated phone and tablet sizes from 360 x 640 to 2560 x 1080: the walk in, the services wall, all sections and service pages, layout, text contrast (WCAG AA), keyboard order, menu, links, titles and structured data, fallbacks, recovery and frame rate (60 per second). The bars of phone browsers that hide while scrolling were imitated in three ways; the picture filled the screen each time.
 
 Slow devices were imitated on the same computer: drawing repeated up to 34 times, scripts slowed down up to 6 times, and a video decoder limited to between 45 and 120 pictures per second. Scrolling through the walk and the services at 1.6 screens per second:
 
-| Imitated device | Before | Now |
+| Imitated device | Office | Services |
 | --- | --- | --- |
-| Cheap phone, office | 12 jumps | no jumps |
-| Cheap phone, services | 47 pictures per second, longest stop 117 ms | 59 per second, longest stop 50 ms |
-| Weak laptop, office | 5 jumps | no jumps |
-| Weak laptop, services | 50 pictures per second, longest stop 117 ms | 60 per second, longest stop 33 ms |
+| Cheap phone | 60 pictures per second, no jumps, longest stop 17 ms | 60 per second, longest stop 33 ms |
+| Weak laptop | 60 pictures per second, no jumps, longest stop 17 ms | 60 per second, longest stop 17 ms |
 
-The reception lobby in the hallway was added after these measurements. It needs about a quarter more drawing time than the plain wall did. With the same imitated devices, and with a very weak phone, the hallway shows 58 to 60 pictures per second.
-
-The whole home page was also opened in WebKit 27.2, the engine of Safari and of the browsers on iPhones, at a wide and a phone size. Everything appeared and moved, without an error. Speed was not measured there.
+The version with the hallway was also opened in WebKit 27.2, the engine of Safari and of the browsers on iPhones, at a wide and a phone size. Everything appeared and moved, without an error. Speed was not measured there, and the version with the reception has not been opened in it yet.
 
 Not checked: Safari itself, Firefox, real phones, real slow computers and screen readers. The imitation cannot replace a real device, so try the preview on the phones and laptops that matter.
+
+Known fault: on a very slow or busy device, reloading the page at the services wall can put the visitor further down the page. The version with the hallway does the same.
 
 ## Open items
 

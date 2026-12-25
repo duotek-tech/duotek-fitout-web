@@ -4,7 +4,7 @@ _t = np.linspace(0, 1, 4096, dtype=np.float32); _l = _t ** .78; CURVE = _l + .12
 
 
 def grade(im):
-    """Lifts the brightness and keeps the colours, so that the office is as light as the hallway."""
+    """Lifts the brightness and keeps the colours, so that the rooms are as light as the entrance."""
     c = im[..., :3].astype(np.float32) / 255; light = c @ np.array([.0722, .7152, .2126], np.float32)
     gain = CURVE[np.rint(light * 4095).astype(np.int32)] / np.maximum(light, 1e-3); return np.clip(c * gain[..., None], 0, 1)
 

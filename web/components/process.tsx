@@ -4,7 +4,7 @@ import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { hero, process } from "@/content/home";
 import { stills } from "@/lib/model/stills";
-import { isPinned, PINNED_QUERY } from "@/lib/room/pinned";
+import { isPinned, PINNED_QUERY, smallScreen } from "@/lib/room/pinned";
 import { Icon } from "./icons";
 import { Model } from "./model";
 import { Words } from "./words";
@@ -25,7 +25,7 @@ export function Process() {
     const query = window.matchMedia(PINNED_QUERY);
     const look = () => {
       if (!isPinned(section)) return;
-      const passed = -section.getBoundingClientRect().top / window.innerHeight;
+      const passed = -section.getBoundingClientRect().top / smallScreen();
       if (passed > -0.55) setHere(true);
       setPhase(Math.min(PHASES - 1, Math.max(0, Math.floor(passed / PER_PHASE))));
       const share = Math.min(1, Math.max(0, passed / (PER_PHASE * PHASES)));

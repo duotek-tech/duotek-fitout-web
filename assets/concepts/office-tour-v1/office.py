@@ -72,7 +72,7 @@ def flutes(axis, at, a0, a1, z0, z1, mat, pitch=.11, face=-1):
 
 
 def outdoors():
-    box(-16, -5.08, 2, 42, -.12, -.02, "terrace"); box(-13.2, -12.9, 0, 42, -.02, 2.3, "gardenwall", .01)
+    box(-16, -5.08, -8, 42, -.12, -.02, "terrace"); box(-13.2, -12.9, -8, 42, -.02, 2.3, "gardenwall", .01)
     for y in (10.2, 15.4, 20.8, 26.0, 31.4): box(-7.9, -7.0, y - 1.9, y + 1.9, -.02, .52, "stone", .015)
     r = random.Random(11)
     for y in (10.2, 15.4, 20.8, 26.0, 31.4):
@@ -81,36 +81,60 @@ def outdoors():
     for x, y, s in ((-9.6, 11.6, 1.0), (-10.4, 16.8, 1.15), (-9.2, 22.4, .95), (-10.6, 27.2, 1.1), (-9.4, 32.6, 1.05), (-11.4, 13.8, 1.1), (-11.5, 24.4, 1.2), (-11.2, 36, 1.2)): put("tree", x, y, -.05, r.uniform(0, 360), s)
 
 
+GO, WAIT = [], []                                      # the green and the white light of the card reader
+
+
+def words(text, x, z, width):
+    c = bpy.data.curves.new(text, "FONT"); c.body = text; c.font = bpy.data.fonts.load(os.path.join(HERE, "tex", "syne.woff2"), check_existing=True); c.align_x = "CENTER"; c.align_y = "CENTER"; c.extrude = .008; c.space_character = 1.08
+    o = bpy.data.objects.new(text, c); bpy.context.scene.collection.objects.link(o); c.materials.append(M["black"]); bpy.context.view_layer.update()
+    k = width / o.dimensions.x; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    me.transform(Matrix.Translation((x, 8.978, z)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((k, k, 1, 1))); return add("letters", me)
+
+
+def reception():
+    """The first room, from the front doors at y = 0 to the glass doors at y = 9.3. The page draws the front doors."""
+    left, right, back, top, a, b, oak = -5.0, 3.6, 9.0, 3.4, -1.3, 1.3, 2.95
+    box(left, right, -.2, 9.3, -.1, 0, "floor"); box(left - .1, right + .3, 0, back, top, top + .1, "ceiling")
+    front = box(left - .2, right + .3, .05, .35, 0, top, "plaster"); front.visible_camera = False
+    # Limestone wall with clear glass in the middle.
+    box(left, a, back, 9.3, 0, H, "stonewall"); box(b, 5.2, back, 9.3, 0, H, "stonewall"); box(a, b, back, 9.3, 2.8, H, "stonewall")
+    frame("x", 9.15, a, b, 0, 2.8, [a + .022, -.80, .80, b - .022], .044, .07); pane("x", 9.15, a, -.80, .04, 2.76); pane("x", 9.15, .80, b, .04, 2.76)
+    box(-1.52, -1.43, 8.972, back, 1.02, 1.18, "black", .006)
+    for mat, group in (("go", GO), ("led", WAIT)): group.append(box(-1.505, -1.445, 8.968, 8.973, 1.145, 1.152, mat))
+    windows(.5, back, top - .05, 1.5); box(-5.2, -4.9, 0, .5, 0, top, "plaster"); box(-5.2, -4.9, .5, back, top - .05, H, "plaster"); curtain(-4.80, .6, 1.5, top - .03); curtain(-4.80, 7.9, 8.9, top - .03)
+    box(right, right + .3, 0, back, 0, top, "plaster"); slats(right, .35, back, 0, top)
+    # A lower oak ceiling over the desk, with a line of light at the wall.
+    box(1.1, right - .06, 5.7, back, oak, oak + .06, "oakcross", .003); box(1.1, 1.13, 5.7, back, oak + .06, top, "blacksoft"); box(1.1, right - .06, 5.7, 5.73, oak + .06, top, "blacksoft")
+    box(1.16, right - .12, 8.90, 8.93, oak - .006, oak, "led"); lamp("area", (2.35, 8.86, oak - .02), (2.1, .05), 26, (1, .87, .70), (math.radians(14), 0, 0))
+    # The desk faces the visitor.
+    prism(rounded(1.51, 3.29, 7.06, 7.70, .25, 14), 0, .07, "blacksoft"); prism(rounded(1.45, 3.35, 7.0, 7.76, .28, 14), .07, 1.06, "stone", .012, 3); prism(rounded(1.47, 3.33, 7.02, 7.74, .27, 14), 1.06, 1.085, "brass"); prism(rounded(1.43, 3.37, 6.98, 7.78, .29, 14), 1.085, 1.125, "stone", .008, 3)
+    put("task", 2.35, 8.35, 0, 180); put("laptop", 2.55, 7.45, 1.125, 180); put("vase2", 1.78, 7.36, 1.125, 0, .9)
+    for x in (2.62, 3.14): put("pendant", x, 7.38, 3.41); cylinder(.05, oak - .025, oak, "black", (x, 7.38), 24); lamp("area", (x, 7.38, 3.41 - 1.83), (.2, .2), 24, (1, .86, .68))
+    words("DUOTEK", 2.16, 2.40, 1.30); words("INTERIORS", 2.16, 2.17, .84)
+    # Waiting area at the garden window.
+    prism(rounded(-4.55, -1.75, 5.55, 8.75, .05, 4), 0, .014, "rug", .004, 2)
+    put("sofa", -3.15, 8.32, .012, 0); put("tub", -4.05, 6.45, .012, 128); put("tub", -2.25, 6.30, .012, -142); put("round", -3.15, 7.05, .014, 20); put("vase1", -3.24, 7.12, .42, 0, .62); put("stack", -2.92, 6.86, .42, 25)
+    put("planter", -4.55, 8.45); put("pachira", -4.55, 8.45, .39, 90, 1.0); put("planterdark", -4.45, 4.5); put("pachira", -4.45, 4.5, .47, 200, .95); put("floorlamp", -1.86, 8.55, .012, 200)
+    furniture.quad(-3.85, -2.45, 1.45, 2.40, 8.965, "art-d"); box(-3.88, -2.42, 8.968, back, 1.42, 2.43, "black", .003)
+    put("disc", -3.15, 7.0, top); lamp("area", (-3.15, 7.0, top - 1.17), (.5, .5), 30, (1, .90, .76))
+    lamp("area", (-3.2, 8.7, top - .03), (2.8, .06), 26, (1, .90, .76), (math.radians(14), 0, 0)); lamp("area", (3.4, 5.5, top - .05), (.05, 6.5), 40, (1, .89, .73), (0, math.radians(-12), 0))
+    box(-.02, .02, .8, 8.2, top - .006, top + .002, "led"); lamp("area", (0, 4.5, top - .03), (.12, 7.2), 56, (1, .93, .84))
+
+
 def hall():
     box(-5, 5, 9.3, 22, -.1, 0, "floor"); box(-5, -1.25, 14.45, 21.96, 0, .008, "carpet"); box(-1.262, -1.25, 14.45, 21.96, 0, .010, "blacksoft")
     box(-5.1, 5.2, 9.3, 22.1, H, H + .1, "ceiling")
-    # The wall with the doors to the hallway, seen only by the light.
-    # The wall with the hallway doors. The page draws those doors itself, so the camera does not see this wall.
-    for o in (box(-5.1, -.95, 9.0, 9.3, 0, H, "plaster"), box(.95, 5.2, 9.0, 9.3, 0, H, "plaster"), box(-.95, .95, 9.0, 9.3, 2.8, H, "plaster")): o.visible_camera = False
     windows(9.3, 22, 3.4, 1.5); box(-5.2, -4.9, 9.3, 22, 3.4, H, "plaster")
     curtain(-4.80, 9.42, 10.5, 3.42); curtain(-4.80, 13.6, 14.8, 3.42); curtain(-4.80, 21.0, 21.9, 3.42)
     box(-4.88, -4.70, 9.3, 22, 3.40, 3.43, "blacksoft")
     # Oak baffles over the lounge, a dark recess behind them.
-    box(-4.6, 4.9, 9.6, 14.3, H - .012, H - .002, "blacksoft")
-    parts = [box(-4.55, 4.85, 9.7 + i * .2, 9.742 + i * .2, H - .30, H - .06, "oakcross", .003, 1) for i in range(23)]
+    box(-4.6, 1.56, 9.6, 14.3, H - .012, H - .002, "blacksoft")
+    parts = [box(-4.55, 1.52, 9.7 + i * .2, 9.742 + i * .2, H - .30, H - .06, "oakcross", .003, 1) for i in range(23)]
     add("baffles", join(parts, "baffles"))
     # Light lines over the workspace.
     for x in (-3.0, .15):
         box(x - .045, x + .045, 14.6, 21.8, H - .004, H + .0, "blacksoft"); box(x - .025, x + .025, 14.65, 21.75, H - .010, H - .004, "led")
         lamp("area", (x, 18.2, H - .03), (.08, 7.0), 60, (1, .94, .85))
-    # Reception.
-    slats(5.0, 9.3, 14.55, 0, H); box(4.94, 4.99, 9.3, 14.55, 0, .09, "black")
-    put("reception", 3.2, 12.2); put("task", 4.15, 12.6, 0, -80)
-    for y in (11.35, 12.2, 13.05):
-        put("pendant", 3.2, y, H - .29); lamp("area", (3.2, y, H - .29 - 1.83), (.2, .2), 28, (1, .87, .70))
-    put("vase2", 3.22, 13.35, 1.125, 0, 1.0); put("laptop", 3.32, 11.9, 1.125, 90)
-    lamp("area", (4.86, 11.9, H - .05), (.05, 5.0), 80, (1, .89, .73), (0, math.radians(-12), 0))
-    lamp("area", (1.9, 11.8, H - .32), (.3, 3.6), 46, (1, .93, .84))
-    # The wall behind, facing the visitor.
-    box(1.7, 5.0, 14.55, 14.75, 0, H, "oakboard"); quad_ = furniture.quad(2.55, 3.95, 1.35, 2.25, 14.515, "art-d"); box(2.52, 3.98, 14.518, 14.549, 1.32, 2.28, "black", .003)
-    lamp("area", (3.25, 14.0, H - .35), (.5, .1), 20, (1, .91, .78), (math.radians(35), 0, 0))
-    put("planterdark", 4.35, 14.0); put("pachira", 4.35, 14.0, .47, 40, 1.0)
-    put("planterdark", 1.95, 14.15); put("pachira", 1.95, 14.15, .47, 160, .86)
     # Lounge at the windows.
     prism(rounded(-4.55, -1.45, 10.55, 14.0, .05, 4), 0, .014, "rug", .004, 2)
     put("sofa", -4.05, 12.3, .012, 90); put("tub", -2.05, 13.25, .012, -38 - 20); put("tub", -2.1, 11.15, .012, -128)
@@ -134,12 +158,20 @@ def hall():
         for i in range(12): put(r.choice(["leafA", "leafB"]), -4.15 + i * .2, y + r.uniform(-.04, .04), .60, r.uniform(0, 360), r.uniform(.9, 1.25))
 
 
+def front():
+    """A bench and plants beside the front doors, behind the visitor. Only the model from above shows them."""
+    box(-4.0, -1.9, .50, .95, .36, .43, "oaktop", .006); box(-3.9, -2.0, .56, .92, 0, .36, "oakboard", .002); prism(rounded(-3.98, -1.92, .52, .93, .05, 4), .43, .50, "bouclewarm", .02, 3)
+    for x in (-4.5, 2.9): put("planterdark", x, .95); put("pachira", x, .95, .47, 60 * x, .95)
+
+
 def cabins():
-    x, top = 1.7, 2.7
-    box(x - .06, 5.1, 14.75, 22.0, top, top + .1, "ceiling"); box(x - .06, x + .06, 14.55, 22.0, top + .1, H, "oakboard"); box(x - .075, x + .075, 14.55, 22, top - .02, top + .12, "black", .003)
-    box(5.0, 5.1, 14.75, 22, 0, top, "plaster"); box(x, 5.0, 18.22, 18.36, 0, top, "oakboard"); box(x, 5.0, 21.86, 22.0, 0, H, "oakboard"); box(x - .06, x + .06, 14.55, 14.75, 0, H, "oakboard"); box(x - .06, x + .06, 21.86, 22.04, 0, H, "oakboard")
-    flutes("y", 4.995, 14.76, 18.21, 0, top, "felt"); flutes("y", 4.995, 18.37, 21.85, 0, top, "feltwarm")
-    for y0, y1, gap in ((14.75, 18.22, 1), (18.36, 21.86, 0)):
+    x, top = 1.7, 2.7; rooms = ((11.0, 14.59, 1, "feltwarm"), (14.75, 18.22, 1, "felt"), (18.36, 21.86, 0, "feltwarm"))
+    box(x - .06, 5.1, 9.3, 22.0, top, top + .1, "ceiling"); box(x - .06, x + .06, 9.3, 14.55, top + .1, H, "oakboard"); box(x - .06, x + .06, 14.55, 22.0, top + .1, H, "oakboard"); box(x - .075, x + .075, 9.3, 22, top - .02, top + .12, "black", .003)
+    box(5.0, 5.1, 9.3, 22, 0, top, "plaster"); box(x, 5.0, 21.86, 22.0, 0, H, "oakboard"); box(x - .06, x + .06, 21.86, 22.04, 0, H, "oakboard")
+    for y0, y1 in ((10.86, 11.0), (14.59, 14.75), (18.22, 18.36)): box(x, 5.0, y0, y1, 0, top, "oakboard")
+    box(x - .06, x + .06, 10.86, 11.0, 0, top, "oakboard"); box(x - .06, x + .06, 14.59, 14.75, 0, top, "oakboard")
+    for y0, y1, gap, wall in rooms:
+        flutes("y", 4.995, y0 + .01, y1 - .01, 0, top, wall); box(x + .05, 5.0, y0, y1, 0, .010, "carpetwarm")
         mid = [y0 + (y1 - y0) * k / 3 for k in range(4)]
         frame("y", x, y0, y1, 0, top - .02, [mid[0] + .02, mid[1], mid[3] - .02] if gap else [mid[0] + .02, mid[2], mid[3] - .02], .04, .07)
         a, b = (mid[1], mid[3]) if gap else (mid[0], mid[2]); pane("y", x, a, b, .04, top - .06)
@@ -148,12 +180,23 @@ def cabins():
         c = a + .22 if gap else b - .22 - (y1 - y0) / 3; w = (y1 - y0) / 3
         frame("y", x + .085, c, c + w, .012, top - .05, [c + .02, c + w - .02], .038, .035); pane("y", x + .085, c, c + w, .04, top - .06)
         box(x + .045, x + .065, (c + .075) if gap else (c + w - .10), (c + .10) if gap else (c + w - .075), .70, 1.90, "brass", .004)
-    box(x + .05, 5.0, 14.75, 18.22, 0, .010, "carpetwarm"); box(x + .05, 5.0, 18.36, 21.86, 0, .010, "carpetwarm")
-    # First cabin: a table for four.
+    # The coffee point: an oak niche with a stone top and a shelf.
+    box(2.5, 5.0, 9.3, 10.86, 0, top, "oakboard"); box(1.86, 2.5, 9.34, 10.82, .08, .86, "oakboard", .002); box(1.90, 2.5, 9.34, 10.82, 0, .08, "blacksoft"); box(1.83, 2.5, 9.32, 10.84, .86, .90, "stone", .004)
+    for k in (1, 2): box(1.852, 1.862, 9.34 + k * .493 - .003, 9.34 + k * .493 + .003, .08, .86, "blacksoft")
+    box(2.22, 2.5, 9.34, 10.82, 1.50, 1.53, "oaktop", .003); box(2.47, 2.49, 9.36, 10.80, 1.485, 1.498, "led"); lamp("area", (2.38, 10.08, 1.48), (.10, 1.4), 9, (1, .88, .72))
+    for k in range(5): put("cup", 2.34, 9.52 + k * .15, 1.53)
+    for k in range(3): put("tumbler", 2.32, 10.38 + k * .11, 1.53)
+    box(2.02, 2.40, 9.52, 9.84, .90, 1.24, "black", .012); box(2.005, 2.02, 9.57, 9.79, 1.10, 1.20, "steel", .003); put("cup", 1.98, 9.68, .90); put("vase4", 2.16, 10.62, .90, 0, .8)
+    lamp("area", (2.0, 10.08, top - .02), (.4, 1.2), 16, (1, .92, .81))
+    # The new cabin: a desk that looks to the hall, two visitors, a picture and a plant.
+    put("desk", 3.62, 12.95, .01, 90); put("task", 4.42, 12.95, .01, -84); put("laptop", 3.70, 12.95, .76, 90); put("desklamp", 3.60, 13.62, .76, -30); put("cup", 3.55, 12.45, .76)
+    put("visitor", 2.72, 12.52, .01, -82); put("visitor", 2.72, 13.42, .01, -98); put("planter", 4.58, 14.15, .01); put("pachira", 4.58, 14.15, .40, 120, .76)
+    furniture.quad(2.90, 3.56, 1.05, 1.99, 14.575, "art-a"); box(2.87, 3.59, 14.578, 14.589, 1.02, 2.02, "black"); put("disc", 3.55, 12.95, top); lamp("area", (3.55, 12.95, top - 1.17), (.5, .5), 22, (1, .92, .81)); lamp("area", (3.4, 14.3, top - .02), (2.2, .05), 16, (1, .93, .84))
+    # Second cabin: a table for four.
     put("roundtable", 3.40, 16.45, .01); put("disc", 3.40, 16.45, top); lamp("area", (3.40, 16.45, top - 1.17), (.5, .5), 22, (1, .92, .81))
     for a in (48, 138, 228, 318): put("visitor", 3.40 + .84 * math.cos(math.radians(a)), 16.45 + .84 * math.sin(math.radians(a)), .01, a - 90 + (6 if a == 48 else -7 if a == 228 else 0))
     put("laptop", 3.16, 16.30, .75, -70); put("cup", 3.52, 16.74, .75); put("vase4", 3.45, 16.42, .75, 0, .6)
-    # Second cabin: one desk, shelves and a lounge chair.
+    # Third cabin: one desk and a lounge chair.
     put("desk", 3.55, 20.35, .01, 180); put("task", 3.50, 21.15, .01, 8); put("laptop", 3.55, 20.42, .76, 180); put("desklamp", 4.25, 20.35, .76, 60); put("cup", 3.05, 20.22, .76)
     put("visitor", 3.35, 19.35, .01, 188); put("planter", 4.60, 18.80, .01); put("pachira", 4.60, 18.80, .40, 200, .72)
     lamp("area", (3.4, 20.1, top - .02), (.9, .9), 30, (1, .93, .84)); lamp("area", (3.4, 16.4, top - .02), (2.4, .05), 18, (1, .93, .84))
@@ -217,31 +260,43 @@ def senior():
     for x in (-3.2, .9): box(x - .02, x + .02, 29.0, 34.0, HS - .009, HS - .001, "led"); lamp("area", (x, 31.5, HS - .02), (.05, 4.8), 44, (1, .93, .84))
 
 
+def garden():
+    """The planting along the reception."""
+    r = random.Random(5)
+    for y in (-.2, 5.0):
+        box(-7.9, -7.0, y - 1.9, y + 1.9, -.02, .52, "stone", .015)
+        for i in range(8): put("shrubA" if i % 2 else "shrubB", -7.45 + (i % 4 - 1.5) * .18, y + r.uniform(-.3, .3), .46, r.uniform(-8, 8) + 90, r.uniform(1.3, 1.9))
+    for x, y, size in ((-9.8, 6.6, 1.05), (-10.6, 2.6, 1.15), (-11.2, -1.2, 1.1)): put("tree", x, y, -.05, r.uniform(0, 360), size)
+
+
 def leaf(parts, origin):
     """A door leaf as one object that can be moved. Object index 1 marks it for the frame filler."""
     o = add("leaf", join(parts, "leaf")); o.location = origin; o.pass_index = 1; return o
 
 
 def moving():
-    """The glass door of the meeting room and the oak door of the senior office, both closed."""
-    before = set(bpy.data.objects); x0, x1, y = -.37, 1.37, 21.925
+    """The glass doors of the office and of the meeting room, and the oak door of the senior office, all closed."""
+    before = set(bpy.data.objects); frame("x", 9.34, -.84, .84, .012, 2.76, [-.818, .818], .044, .04); pane("x", 9.34, -.84, .84, .04, 2.73); box(.70, .725, 9.29, 9.31, .70, 1.90, "brass", .004)
+    c = leaf([o for o in bpy.data.objects if o not in before], (0, 0, 0)); before = set(bpy.data.objects); x0, x1, y = -.37, 1.37, 21.925
     frame("x", y, x0, x1, .012, 2.68, [x0 + .022, x1 - .022], .044, .04); pane("x", y, x0, x1, .04, 2.65); box(x1 - .10, x1 - .075, y - .05, y - .03, .70, 1.90, "brass", .004)
     a = leaf([o for o in bpy.data.objects if o not in before], (0, 0, 0)); before = set(bpy.data.objects)
     box(-.32, 1.42, 28.27, 28.33, .012, 2.59, "oakboard", .002); box(1.22, 1.245, 28.225, 28.27, .85, 1.75, "brass", .004)
-    b = leaf([o for o in bpy.data.objects if o not in before], (0, 0, 0)); return a, b
+    b = leaf([o for o in bpy.data.objects if o not in before], (0, 0, 0)); return c, a, b
 
 
 LEAVES = ()
-TRAVEL_A, TRAVEL_B = -1.70, -1.68
+TRAVEL = (-1.66, -1.70, -1.68)
 
 
 def move(y):
-    a, b = path.doors(y); LEAVES[0].location.x = TRAVEL_A * a; LEAVES[1].location.x = TRAVEL_B * b
+    for o, way, part in zip(LEAVES, TRAVEL, path.doors(y)): o.location.x = way * part
+    for o in GO: o.hide_render = y < path.READ
+    for o in WAIT: o.hide_render = y >= path.READ
 
 
 def build():
     global CAB, SIDE, LEAVES
-    furniture.materials()
+    furniture.materials(); glow("go", (.1, 1.0, .35), 6.0)
     veneer("oakfloor", "white_oak_veneer_col.jpg", .5, (1.06, .96, .82), rough=.36, turn=(0, 0, math.radians(0)), boards=(0, .22))
     veneer("walnutwall", "black_walnut_veneer_01_col.jpg", .6, (.66, .50, .38), rough=.36, boards=(0, .82))
     furniture.furnish()
@@ -249,7 +304,7 @@ def build():
     model("modern_wooden_cabinet", key="cabinet"); model("mid_century_lounge_chair", key="lounge"); model("side_table_01", key="side"); model("standing_picture_frame_01", key="frameA")
     model("anthurium_botany_01", only=("_a",), key="leafA"); model("calathea_orbifolia_01", only=("_a",), key="leafB"); model("tree_small_02", key="tree"); thin("tree", .2); model("shrub_01", key="shrubA"); model("shrub_03", key="shrubB")
     CAB = max(v.co.z for v in KIT["cabinet"].vertices); SIDE = .8 * max(v.co.z for v in KIT["side"].vertices)
-    for f in (outdoors, hall, cabins, meeting, senior): f()
+    for f in (outdoors, garden, reception, hall, cabins, meeting, senior): f()
     LEAVES = moving()
 
 
