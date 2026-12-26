@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { header } from "@/content/home";
+import { isComplete } from "@/lib/parts";
 import { doorPlace, isRoomInView, WALL_EVENT } from "@/lib/room/pinned";
 import { Go } from "./go";
 
@@ -108,59 +109,65 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             </span>
           </Go>
 
-          <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex xl:gap-8">
-            {header.nav.map((item) => (
-              <Go key={item.href} href={to(item.href)} className={`nav-link text-label-lg ${focus}`}>
-                {item.label}
-              </Go>
-            ))}
-          </nav>
+          {isComplete && (
+            <>
+              <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-5 lg:flex xl:gap-8">
+                {header.nav.map((item) => (
+                  <Go key={item.href} href={to(item.href)} className={`nav-link text-label-lg ${focus}`}>
+                    {item.label}
+                  </Go>
+                ))}
+              </nav>
 
-          <div className="flex items-center gap-1 lg:gap-0">
-            <Go
-              href={to(header.cta.href)}
-              onClick={() => setOpen(false)}
-              className={`inline-flex min-h-11 items-center rounded-sm border px-3.5 text-label-lg whitespace-nowrap ${fade} lg:px-5 ${focus} ${light ? "border-on-surface/40 hover:bg-primary hover:text-on-primary" : "border-on-primary/55 hover:bg-surface hover:text-on-surface"}`}
-            >
-              <span className="lg:hidden">{header.cta.shortLabel}</span>
-              <span className="hidden lg:inline">{header.cta.label}</span>
-            </Go>
-            <button
-              ref={toggleRef}
-              type="button"
-              aria-expanded={open}
-              aria-controls="mobile-nav-drawer"
-              aria-label="Toggle navigation menu"
-              onClick={() => setOpen((value) => !value)}
-              className={`-mr-2.5 inline-flex size-11 cursor-pointer flex-col items-center justify-center gap-1.75 lg:hidden ${focus}`}
-            >
-              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
-              <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
-            </button>
-          </div>
+              <div className="flex items-center gap-1 lg:gap-0">
+                <Go
+                  href={to(header.cta.href)}
+                  onClick={() => setOpen(false)}
+                  className={`inline-flex min-h-11 items-center rounded-sm border px-3.5 text-label-lg whitespace-nowrap ${fade} lg:px-5 ${focus} ${light ? "border-on-surface/40 hover:bg-primary hover:text-on-primary" : "border-on-primary/55 hover:bg-surface hover:text-on-surface"}`}
+                >
+                  <span className="lg:hidden">{header.cta.shortLabel}</span>
+                  <span className="hidden lg:inline">{header.cta.label}</span>
+                </Go>
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls="mobile-nav-drawer"
+                  aria-label="Toggle navigation menu"
+                  onClick={() => setOpen((value) => !value)}
+                  className={`-mr-2.5 inline-flex size-11 cursor-pointer flex-col items-center justify-center gap-1.75 lg:hidden ${focus}`}
+                >
+                  <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "translate-y-[4.5px] rotate-45" : ""}`} />
+                  <span className={`h-0.5 w-6 bg-current transition-transform duration-400 ease-out ${open ? "-translate-y-[4.5px] -rotate-45" : ""}`} />
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
-        <nav
-          id="mobile-nav-drawer"
-          aria-label="Mobile navigation"
-          data-open={open}
-          className="menu fixed inset-x-0 top-0 flex h-(--screen) flex-col justify-end overflow-y-auto bg-[#08090a] pt-24 pb-[calc(var(--screen)-100svh+2.5rem)] text-on-primary lg:hidden"
-        >
-          <ul role="list" className="room-gutter">
-            {header.nav.map((item, index) => (
-              <li key={item.href} className="overflow-clip border-t border-on-primary/15">
-                <Go
-                  href={to(item.href)}
-                  onClick={() => setOpen(false)}
-                  style={{ transitionDelay: open ? `${120 + index * 55}ms` : "0ms" }}
-                  className={`menu-link block py-4 font-display text-[clamp(1.75rem,8.5vw,2.75rem)] leading-tight font-semibold tracking-tight ${focus}`}
-                >
-                  {item.label}
-                </Go>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {isComplete && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            data-open={open}
+            className="menu fixed inset-x-0 top-0 flex h-(--screen) flex-col justify-end overflow-y-auto bg-[#08090a] pt-24 pb-[calc(var(--screen)-100svh+2.5rem)] text-on-primary lg:hidden"
+          >
+            <ul role="list" className="room-gutter">
+              {header.nav.map((item, index) => (
+                <li key={item.href} className="overflow-clip border-t border-on-primary/15">
+                  <Go
+                    href={to(item.href)}
+                    onClick={() => setOpen(false)}
+                    style={{ transitionDelay: open ? `${120 + index * 55}ms` : "0ms" }}
+                    className={`menu-link block py-4 font-display text-[clamp(1.75rem,8.5vw,2.75rem)] leading-tight font-semibold tracking-tight ${focus}`}
+                  >
+                    {item.label}
+                  </Go>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
     </>
   );

@@ -2,6 +2,7 @@ import { Go } from "@/components/go";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { notFound } from "@/content/home";
+import { isComplete } from "@/lib/parts";
 
 export default function NotFound() {
   return (
@@ -15,7 +16,7 @@ export default function NotFound() {
           {notFound.link.label}
         </Go>
       </main>
-      <SiteFooter />
+      {isComplete && <SiteFooter />}
     </>
   );
 }

@@ -100,6 +100,16 @@ The structured data has no address, phone number, rating or price, because none 
 
 The text about approvals was checked on 25 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). Check it again before the release and once a year.
 
+## What is shown
+
+The website ends in the senior office for now. The services with their pages, Process, About, Questions, Enquiry, the menu and the footer are finished but not part of the build. The switch is in `lib/parts.ts`:
+
+```bash
+NEXT_PUBLIC_PARTS=all npm run build
+```
+
+builds everything. On Vercel add `--build-env NEXT_PUBLIC_PARTS=all` to the deploy command. Without it the rest stays hidden.
+
 ## Preview on Vercel
 
 A preview for the management review, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.

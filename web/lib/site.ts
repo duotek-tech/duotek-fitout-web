@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { about, metadata, services } from "@/content/home";
 import type { Service } from "@/content/services";
+import { isComplete } from "./parts";
 
 // Everything that search engines read apart from the text itself.
 //
@@ -16,7 +17,7 @@ export const siteUrl = url ? new URL(url) : undefined;
 export const isIndexed = Boolean(url) && process.env.SITE_INDEXING === "on";
 
 /** Pages for the sitemap. */
-export const paths = ["/", ...services.items.map((item) => `/services/${item.slug}`)];
+export const paths = ["/", ...(isComplete ? services.items.map((item) => `/services/${item.slug}`) : [])];
 
 const absolute = (path: string) => (url ? url + path : path);
 
@@ -48,22 +49,24 @@ const division = {
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
 };
 
+const catalog = {
+  "@type": "OfferCatalog",
+  name: services.title,
+  itemListElement: services.items.map((item) => ({
+    "@type": "Service",
+    name: item.title,
+    description: item.description,
+    url: absolute(`/services/${item.slug}`),
+    provider: { "@id": division["@id"] },
+  })),
+};
+
 export const homeData = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "WebSite", "@id": absolute("/#website"), name: metadata.siteName, url: absolute("/"), inLanguage: "en", publisher: { "@id": division["@id"] } },
     division,
-    {
-      "@type": "OfferCatalog",
-      name: services.title,
-      itemListElement: services.items.map((item) => ({
-        "@type": "Service",
-        name: item.title,
-        description: item.description,
-        url: absolute(`/services/${item.slug}`),
-        provider: { "@id": division["@id"] },
-      })),
-    },
+    ...(isComplete ? [catalog] : []),
   ],
 };
 

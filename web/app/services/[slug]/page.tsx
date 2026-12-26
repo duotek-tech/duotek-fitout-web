@@ -14,12 +14,13 @@ import { Words } from "@/components/words";
 import { hero, process, services as list } from "@/content/home";
 import { findService, servicePages, services } from "@/content/services";
 import { stills } from "@/lib/model/stills";
+import { isComplete } from "@/lib/parts";
 import { describe, serviceData } from "@/lib/site";
 
 const label = "font-label text-label-sm uppercase";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => services.map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => (isComplete ? services.map(({ slug }) => ({ slug })) : []);
 
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const service = findService((await params).slug);

@@ -19,6 +19,7 @@ import {
   TRAVEL,
   walkAt,
 } from "@/lib/room/timeline";
+import { isComplete } from "@/lib/parts";
 import { canPlay } from "@/lib/tour/film";
 import entranceLight from "@/public/room/entrance-light.webp";
 import entranceTall from "@/public/room/entrance-tall.webp";
@@ -96,7 +97,9 @@ export function Room() {
       id={ROOM_ID}
       ref={roomRef}
       aria-labelledby="room-title"
-      className="relative bg-surface text-on-surface pinned:h-[calc(7.15*var(--step)+var(--screen))] pinned:bg-[#cdc2b2]"
+      // The last step belongs to the services wall, which slides in front of the room. Without it the page
+      // ends in the last room. The spare height of the pictures on phones is then left out at the bottom.
+      className={`relative bg-surface text-on-surface pinned:bg-[#cdc2b2] ${isComplete ? "pinned:h-[calc(7.15*var(--step)+var(--screen))]" : "pinned:mb-[calc(100svh-var(--screen))] pinned:h-[calc(6.25*var(--step)+var(--screen))]"}`}
     >
       {/* As tall as the small screen and as one step of the walk, see lib/room/pinned.ts. */}
       <div id="hero" className="pointer-events-none absolute top-0 h-svh w-0" />
@@ -141,10 +144,12 @@ export function Room() {
               {hero.intro}
             </p>
             <div className="rise pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-3" style={order(8)}>
-              <a href={hero.enquiryCta.href} className="button-fill">
-                {hero.enquiryCta.label}
-                <Icon name="arrowForward" className="text-title-md" />
-              </a>
+              {isComplete && (
+                <a href={hero.enquiryCta.href} className="button-fill">
+                  {hero.enquiryCta.label}
+                  <Icon name="arrowForward" className="text-title-md" />
+                </a>
+              )}
               <a
                 href={hero.sequenceCta.href}
                 onClick={(event) => {
@@ -152,7 +157,7 @@ export function Room() {
                   event.preventDefault();
                   walkIn.current();
                 }}
-                className="button-line"
+                className={isComplete ? "button-line" : "button-fill"}
               >
                 {hero.sequenceCta.label}
                 <Icon name="arrowForward" className="rotate-90 text-title-md" />
@@ -175,12 +180,14 @@ export function Room() {
         <h2 id="room-title" className="room-gutter type-stage relative z-10 pt-section font-display font-semibold pinned:sr-only">
           {tour.title}
         </h2>
-        <a
-          href="#services"
-          className="sr-only z-30 rounded-sm bg-surface text-label-lg text-on-surface focus:not-sr-only focus:absolute focus:right-5 focus:bottom-24 pinned:focus:bottom-[calc(var(--screen)-100svh+6rem)] focus:px-gutter-md focus:py-2"
-        >
-          {tour.skipLink}
-        </a>
+        {isComplete && (
+          <a
+            href="#services"
+            className="sr-only z-30 rounded-sm bg-surface text-label-lg text-on-surface focus:not-sr-only focus:absolute focus:right-5 focus:bottom-24 pinned:focus:bottom-[calc(var(--screen)-100svh+6rem)] focus:px-gutter-md focus:py-2"
+          >
+            {tour.skipLink}
+          </a>
+        )}
 
         {/* Each room has a small sign, like the plate beside a door. */}
         <ol role="list" className="room-gutter grid gap-gutter-xl py-section md:grid-cols-2 pinned:contents">
@@ -215,7 +222,7 @@ export function Room() {
                 >
                   <Icon name="add" />
                 </button>
-                {index === tour.rooms.length - 1 && (
+                {isComplete && index === tour.rooms.length - 1 && (
                   <div className="sign-cta rise pointer-events-auto" style={order(6)}>
                     <a href={tour.cta.href} className="button-fill button-dark">
                       {tour.cta.label}
