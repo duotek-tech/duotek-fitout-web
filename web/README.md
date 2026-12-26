@@ -62,6 +62,10 @@ The design reference is `../stitch_duotek_interior_fit_out_ui/`. The earlier dra
 
 Phone browsers hide their bars while the visitor scrolls. The full-screen pictures are therefore as tall as the largest screen (`--screen` in `app/globals.css`), and phones get some spare height below that. Texts and the length of scrolling follow the small screen, so nothing jumps when the bars come and go.
 
+On touch screens one step of the walk is 1.6 screens of scrolling instead of one (`--step` in `app/globals.css`), and the view follows the finger more calmly, because a swipe goes much further than a mouse wheel. The signs of the rooms are small name plates on phones. A tap unfolds the text, and walking on closes it again.
+
+The canvas of the model in Process must never be empty, because Safari shows that at once. It keeps its size while the texts unfold, and it is transparent, so that the still picture behind it shows if a picture is missing.
+
 The reception and the office are one 3D model. The page plays a true camera walk through it as the visitor scrolls. Each picture also tells how far away everything is, so the page can show the exact view between two pictures and the office stays steady at any speed.
 
 ## How the services wall behaves
@@ -169,7 +173,9 @@ Slow devices were imitated on the same computer: drawing repeated up to 34 times
 
 The version with the hallway was also opened in WebKit 27.2, the engine of Safari and of the browsers on iPhones, at a wide and a phone size. Everything appeared and moved, without an error. Speed was not measured there, and the version with the reception has not been opened in it yet.
 
-Not checked: Safari itself, Firefox, real phones, real slow computers and screen readers. The imitation cannot replace a real device, so try the preview on the phones and laptops that matter.
+The owner tested the version with the reception on an iPhone in Chrome. Three problems from that test are fixed: the signs covered too much of the rooms, the model in Process turned black between the phases, and scrolling was too fast. The black model was repeated in Safari on an iPhone simulator with iOS 26.2. It was black in 30 pictures of a screen recording before the change and in none after it. When its bar is small, Safari paints a strip in the colour of the page behind it; that is how Safari works, and Chrome shows the picture there.
+
+Not checked: Firefox, Android phones, real slow computers and screen readers. Speed was not measured on a real phone. The imitation cannot replace a real device, so try the preview on the phones and laptops that matter.
 
 Known fault: on a very slow or busy device, reloading the page at the services wall can put the visitor further down the page. The version with the hallway does the same.
 

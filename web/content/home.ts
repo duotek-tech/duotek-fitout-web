@@ -80,6 +80,8 @@ export const services = {
 // finished stage. The 3D model in assets/concepts/office-tour-v1 is built to match them. The title is new.
 export const tour = {
   title: "Five rooms of one office.",
+  /** Read out for the plus sign on the room signs of phones. */
+  more: "About this room",
   cta: { label: "Discuss Fit-Out Scope", href: "#enquiry" },
   skipLink: "Skip the walk through the office",
   rooms: [

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { hero, services } from "@/content/home";
 import { watchContext } from "@/lib/room/context";
-import { isPinned, PINNED_QUERY, ROOM_ID, SERVICES_ID, smallScreen, WALL_EVENT, wallSlide } from "@/lib/room/pinned";
+import { isPinned, PINNED_QUERY, ROOM_ID, SERVICES_ID, followTime, smallScreen, stepLength, WALL_EVENT, wallSlide } from "@/lib/room/pinned";
 import { alongAt, arrive, isAwake, layOut, type Layout, LENGTH, placeAt, stepBack, textAt } from "@/lib/services/path";
 import { createWall } from "@/lib/services/wall";
 import light from "@/public/services/light.webp";
@@ -64,9 +64,9 @@ export function Services() {
       id={SERVICES_ID}
       ref={sectionRef}
       aria-labelledby="services-title"
-      className="relative z-10 border-b border-outline-variant bg-surface text-on-surface pinned:pointer-events-none pinned:-mt-[calc(100svh+var(--screen))] pinned:h-[calc(455svh+var(--screen))] pinned:border-0 pinned:bg-transparent"
+      className="relative z-10 border-b border-outline-variant bg-surface text-on-surface pinned:pointer-events-none pinned:-mt-[calc(var(--step)+var(--screen))] pinned:h-[calc(4.55*var(--step)+var(--screen))] pinned:border-0 pinned:bg-transparent"
     >
-      <div id="services" tabIndex={-1} className="absolute top-0 outline-none pinned:top-[calc(100svh+80px)]" />
+      <div id="services" tabIndex={-1} className="absolute top-0 outline-none pinned:top-[calc(var(--step)+80px)]" />
       <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-clip">
         {/* Plain stone colour, in case the visitor is here before the wall has loaded. */}
         <div data-backing aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-full translate-x-full bg-[#d8c9b3] pinned:block" />
@@ -148,6 +148,7 @@ function play(
   let height = 1;
   let unit = 1; // pixels of scrolling for one step of the walk
   const quality = Math.min(window.devicePixelRatio, 1.75);
+  const follows = followTime();
   let last = performance.now();
   let calm = false; // only the light and the breath of the view move
   let stood = 0;
@@ -167,7 +168,8 @@ function play(
     if (!box.width || !box.height) return;
     width = box.width;
     height = box.height;
-    unit = smallScreen();
+    unit = stepLength();
+    const small = smallScreen();
     canvas.width = Math.round(width * quality);
     canvas.height = Math.round(height * quality);
     const tall = width / height < 0.9;
@@ -175,7 +177,7 @@ function play(
     section.style.setProperty("--roof", `${roof}px`);
     // Upright screens: the longest text decides how much height is left for the openings.
     const longest = Math.max(...stands.slice(1).map((stand) => stand.offsetHeight));
-    const floor = tall ? unit - longest - (unit < 760 ? 20 : 36) : unit - Math.max(36, unit * 0.075);
+    const floor = tall ? small - longest - (small < 760 ? 20 : 36) : small - Math.max(36, small * 0.075);
     const gutter = parseFloat(getComputedStyle(stands[0]).paddingLeft) / width;
     layout = layOut(width / height, roof / height, floor / height, gutter, tall);
     const [across, down] = layout.view;
@@ -216,7 +218,7 @@ function play(
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
 
-    v += (passed() - v) * (1 - Math.exp(-dt / 0.12));
+    v += (passed() - v) * (1 - Math.exp(-dt / follows));
     here = arrive(here, passed(), dt);
     wallSlide.value = here;
     tell(here === 1);

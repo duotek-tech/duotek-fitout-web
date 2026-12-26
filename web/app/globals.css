@@ -18,13 +18,18 @@
  * a picture as tall as the small screen (svh) would leave an empty strip below it. Some browsers report
  * these heights a little too small, so phones get some spare height that is never seen. Texts and the
  * length of scrolling stay with svh, so that nothing moves when the bars come and go.
+ *
+ * "--step" is the scrolling for one step of the walk. A swipe goes much further than a turn of a mouse
+ * wheel, so on touch screens a step is longer.
  */
 :root {
   --screen: 100lvh;
+  --step: 100svh;
 }
 @media (pointer: coarse) {
   :root {
     --screen: max(100lvh + 3rem, 100svh + 7rem);
+    --step: 160svh;
   }
 }
 
@@ -634,6 +639,130 @@
     [data-copy="on"] & {
       @variant pinned {
         clip-path: inset(-3rem);
+      }
+    }
+  }
+
+  .sign-cta {
+    grid-column: 2;
+    margin-top: 0.75rem;
+  }
+
+  /*
+   * Phones: the sign is only a small name plate, so that the room stays in view. The whole plate can be
+   * pressed. It then grows to the full width and unfolds its text.
+   */
+  @media (max-width: 767px) {
+    .sign-plate {
+      @variant pinned {
+        --side: clamp(1.25rem, 3.4vw, 3.5rem);
+        position: relative;
+        align-items: baseline;
+        width: fit-content;
+        min-width: 0%;
+        gap: 0 0.75rem;
+        padding: 0.6875rem 3rem 0.6875rem 0.875rem;
+        transition:
+          clip-path 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+          translate 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+          min-width 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+          visibility 0s;
+      }
+
+      &[data-unfolded="true"] {
+        @variant pinned {
+          min-width: 100%;
+        }
+      }
+    }
+
+    .sign-number {
+      @variant pinned {
+        padding-top: 0;
+      }
+    }
+
+    .sign-name {
+      @variant pinned {
+        font-size: 1.125rem;
+        line-height: 1.375rem;
+        white-space: nowrap;
+      }
+    }
+
+    .sign-more {
+      @variant pinned {
+        display: grid;
+        grid-template-rows: 0fr;
+        contain: inline-size;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+          margin-top 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+          opacity 0.3s,
+          visibility 0s 0.5s;
+
+        & > .sign-text {
+          overflow: hidden;
+          min-height: 0;
+          /* As wide as in the unfolded sign, so that the lines do not change while it grows. */
+          width: calc(100vw - 2 * var(--side) - 4.25rem);
+          margin-top: 0;
+        }
+      }
+
+      [data-unfolded="true"] > div > & {
+        @variant pinned {
+          grid-template-rows: 1fr;
+          visibility: visible;
+          margin-top: 0.25rem;
+          opacity: 1;
+          transition-delay: 0s, 0s, 0.12s, 0s;
+        }
+      }
+    }
+
+    .sign-toggle {
+      @variant pinned {
+        position: absolute;
+        inset: 0;
+        display: block;
+        cursor: pointer;
+        pointer-events: auto;
+
+        & > svg {
+          position: absolute;
+          top: 0.75rem;
+          right: 0.875rem;
+          font-size: 1.25rem;
+          transition: rotate 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        &[aria-expanded="true"] > svg {
+          rotate: 45deg;
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--color-on-surface);
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    /* The button is the lower half of the plate. */
+    .sign-cta {
+      @variant pinned {
+        position: relative;
+        z-index: 1;
+        grid-column: 1 / -1;
+        margin: 0.6875rem -3rem -0.6875rem -0.875rem;
+
+        & > a {
+          display: flex;
+          justify-content: space-between;
+          padding-inline: 0.875rem;
+        }
       }
     }
   }

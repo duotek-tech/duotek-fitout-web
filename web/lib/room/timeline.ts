@@ -2,8 +2,8 @@ import { type DoorFrame, OPENING } from "./door";
 import track from "@/public/tour/track.json";
 
 // One walk: through the front doors, across the reception, and on through the office. The unit
-// of "u" is one screen height of scrolling, see smallScreen() in pinned.ts. The section in components/room.tsx is
-// TRAVEL + 2 screens tall. "Place" is the distance walked, in metres from the front doors.
+// of "u" is one step of scrolling, see stepLength() in pinned.ts. The section in components/room.tsx is
+// TRAVEL + 1 steps and one screen tall. "Place" is the distance walked, in metres from the front doors.
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

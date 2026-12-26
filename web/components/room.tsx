@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { hero, tour } from "@/content/home";
 import { type DoorFrame, onScreen, READER } from "@/lib/room/door";
 import { watchContext } from "@/lib/room/context";
-import { isPinned, isWallHere, PINNED_QUERY, ROOM_ID, smallScreen, wallSlide } from "@/lib/room/pinned";
+import { isPinned, isWallHere, PINNED_QUERY, ROOM_ID, followTime, stepLength, wallSlide } from "@/lib/room/pinned";
 import { createRoomRenderer } from "@/lib/room/renderer";
 import {
   atEntrance,
@@ -49,6 +49,8 @@ export function Room() {
   const roomRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState(0);
+  /** The room whose sign is unfolded. Only phones have small signs that unfold. */
+  const [unfolded, setUnfolded] = useState(-1);
   const walkIn = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -56,6 +58,10 @@ export function Room() {
     const canvas = canvasRef.current;
     if (!room || !canvas) return;
 
+    const showPhase = (next: number) => {
+      setPhase(next);
+      setUnfolded(-1);
+    };
     const query = window.matchMedia(PINNED_QUERY);
     let running: (() => void) | undefined;
     const stop = () => {
@@ -64,7 +70,7 @@ export function Room() {
     };
     const sync = () => {
       if (!isPinned(room)) stop();
-      else running ??= play(room, canvas, setPhase, walkIn, giveUp);
+      else running ??= play(room, canvas, showPhase, walkIn, giveUp);
     };
     /** Turns the walk into the plain page with pictures and text. */
     const giveUp = () => {
@@ -90,11 +96,12 @@ export function Room() {
       id={ROOM_ID}
       ref={roomRef}
       aria-labelledby="room-title"
-      className="relative bg-surface text-on-surface pinned:h-[calc(715svh+var(--screen))] pinned:bg-[#cdc2b2]"
+      className="relative bg-surface text-on-surface pinned:h-[calc(7.15*var(--step)+var(--screen))] pinned:bg-[#cdc2b2]"
     >
-      {/* As tall as the small screen: the unit of scrolling, see smallScreen(). */}
+      {/* As tall as the small screen and as one step of the walk, see lib/room/pinned.ts. */}
       <div id="hero" className="pointer-events-none absolute top-0 h-svh w-0" />
-      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(132svh+80px)]" />
+      <div id="walk-step" className="pointer-events-none absolute top-0 h-(--step) w-0" />
+      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(1.32*var(--step)+80px)]" />
 
       <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-hidden">
         <picture>
@@ -186,24 +193,36 @@ export function Room() {
                 quality={85}
                 className="mb-gutter-md h-auto w-full pinned:hidden"
               />
-              <div className="sign-plate">
+              <div className="sign-plate" data-unfolded={unfolded === index}>
                 <p className={`${label} sign-number text-secondary`}>{room.number}</p>
                 <div>
                   <h3 className="sign-name font-display text-headline-lg-mobile">
                     <Words text={room.name} />
                   </h3>
-                  <p className="sign-text rise mt-1.5 max-w-[46ch] text-body-sm text-pretty text-on-surface-variant" style={order(3)}>
-                    {room.description}
-                  </p>
-                  {index === tour.rooms.length - 1 && (
-                    <div className="rise pointer-events-auto mt-4" style={order(6)}>
-                      <a href={tour.cta.href} className="button-fill button-dark">
-                        {tour.cta.label}
-                        <Icon name="arrowForward" className="text-title-md" />
-                      </a>
-                    </div>
-                  )}
+                  <div className="sign-more" id={`room-${room.number}`}>
+                    <p className="sign-text rise mt-1.5 max-w-[46ch] text-body-sm text-pretty text-on-surface-variant" style={order(3)}>
+                      {room.description}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  aria-label={`${tour.more}: ${room.name}`}
+                  aria-expanded={unfolded === index}
+                  aria-controls={`room-${room.number}`}
+                  onClick={() => setUnfolded(unfolded === index ? -1 : index)}
+                  className="sign-toggle hidden"
+                >
+                  <Icon name="add" />
+                </button>
+                {index === tour.rooms.length - 1 && (
+                  <div className="sign-cta rise pointer-events-auto" style={order(6)}>
+                    <a href={tour.cta.href} className="button-fill button-dark">
+                      {tour.cta.label}
+                      <Icon name="arrowForward" className="text-title-md" />
+                    </a>
+                  </div>
+                )}
               </div>
             </li>
           ))}
@@ -263,6 +282,7 @@ function play(
   let floor = 0;
   let beside = 0;
   const quality = Math.min(window.devicePixelRatio, 1.75);
+  const follows = followTime();
   let last = performance.now();
   let calm = false; // only the light and the breath of the view move
   let stood = 0;
@@ -283,7 +303,7 @@ function play(
     }
     width = box.width;
     height = box.height;
-    unit = smallScreen();
+    unit = stepLength();
     scene.resize(width * quality, height * quality);
     // Upright screens: the doors stand between the concept label and the headline, or next
     // to the label if that space is too low. offsetTop ignores the animation of the text.
@@ -354,7 +374,7 @@ function play(
       return;
     }
     if (!started) u = scrolled();
-    u += ((isOpen ? scrolled() : Math.min(WAIT, scrolled())) - u) * (1 - Math.exp(-dt / 0.12));
+    u += ((isOpen ? scrolled() : Math.min(WAIT, scrolled())) - u) * (1 - Math.exp(-dt / follows));
     const seconds = now / 1000;
 
     const nextPhase = phaseAt(u);

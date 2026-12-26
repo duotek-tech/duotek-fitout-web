@@ -1,6 +1,6 @@
-// The walk along the services wall. Its unit is one screen height of scrolling, counted from
+// The walk along the services wall. Its unit is one step of scrolling, counted from
 // the moment the visitor stands still in the last room.
-// The section in components/services.tsx is LENGTH + 1 screens tall.
+// The section in components/services.tsx is LENGTH steps and one screen tall.
 
 import { smooth } from "../room/timeline";
 

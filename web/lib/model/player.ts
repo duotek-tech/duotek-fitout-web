@@ -31,7 +31,8 @@ void main() {
 
 /** Returns null without WebGL2. "onShow" is called with the first picture. */
 export function createModel(canvas: HTMLCanvasElement, url: string, start: number, onShow: () => void, onError: (error: unknown) => void) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
+  // An empty canvas lets the still picture behind it through. Without "alpha" it would be black.
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const programs = createPrograms(gl);
   const started = programs.start(FRAGMENT);
@@ -100,9 +101,15 @@ export function createModel(canvas: HTMLCanvasElement, url: string, start: numbe
       target = frame;
       wake();
     },
+    /**
+     * A new size empties the canvas until the next picture, so small changes are left to the browser. On
+     * phones the space for the model changes in every frame while the text of a phase unfolds.
+     */
     resize: (width: number, height: number) => {
+      if (shown && Math.abs(width / canvas.width - 1) < 0.2) return;
       canvas.width = Math.round(width);
       canvas.height = Math.round(height);
+      if (shown) draw();
       wake();
     },
     dispose: () => {

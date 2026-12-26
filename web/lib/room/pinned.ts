@@ -12,11 +12,13 @@ let query: MediaQueryList | undefined;
 export const isPinned = (section: HTMLElement) =>
   !("static" in section.dataset) && (query ??= window.matchMedia(PINNED_QUERY)).matches;
 
-/**
- * Height of the screen while a phone browser shows its bars. The walk is measured with it, because it
- * stays the same when the bars come and go.
- */
-export const smallScreen = () => document.getElementById("hero")?.getBoundingClientRect().height || window.innerHeight;
+const heightOf = (id: string) => document.getElementById(id)?.getBoundingClientRect().height || window.innerHeight;
+/** Height of the screen while a phone browser shows its bars. It stays the same when the bars come and go. */
+export const smallScreen = () => heightOf("hero");
+/** Pixels of scrolling for one step of the walk, see "--step" in app/globals.css. */
+export const stepLength = () => heightOf("walk-step");
+/** Seconds that the view needs to follow the scrolling. After a swipe it walks on more calmly. */
+export const followTime = () => (window.matchMedia("(pointer: coarse)").matches ? 0.22 : 0.12);
 
 /** How far the services wall has slid in front of the room, from 0 to 1. */
 export const wallSlide = { value: 0 };
@@ -41,7 +43,7 @@ export function doorPlace(): "outside" | "doorway" | "inside" | "page" {
   if (!isPinned(room)) return "inside";
   const wall = document.getElementById(SERVICES_ID);
   if (wall && isPinned(wall) && wall.getBoundingClientRect().bottom < window.innerHeight - 1) return "page";
-  const screens = -room.getBoundingClientRect().top / smallScreen();
+  const screens = -room.getBoundingClientRect().top / stepLength();
   if (isWallHere()) return "outside";
   return screens < DOORWAY ? "outside" : "doorway";
 }

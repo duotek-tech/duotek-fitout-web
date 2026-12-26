@@ -4,13 +4,13 @@ import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { hero, process } from "@/content/home";
 import { stills } from "@/lib/model/stills";
-import { isPinned, PINNED_QUERY, smallScreen } from "@/lib/room/pinned";
+import { isPinned, PINNED_QUERY, smallScreen, stepLength } from "@/lib/room/pinned";
 import { Icon } from "./icons";
 import { Model } from "./model";
 import { Words } from "./words";
 
 const label = "font-label text-label-sm uppercase";
-/** Screens of scrolling for each phase. The section in the page is this long, plus one screen. */
+/** Steps of scrolling for each phase. The section in the page is this long, plus one screen. */
 const PER_PHASE = 0.62;
 const PHASES = process.phases.length;
 
@@ -25,8 +25,9 @@ export function Process() {
     const query = window.matchMedia(PINNED_QUERY);
     const look = () => {
       if (!isPinned(section)) return;
-      const passed = -section.getBoundingClientRect().top / smallScreen();
-      if (passed > -0.55) setHere(true);
+      const { top } = section.getBoundingClientRect();
+      const passed = -top / stepLength();
+      if (top < smallScreen() * 0.55) setHere(true);
       setPhase(Math.min(PHASES - 1, Math.max(0, Math.floor(passed / PER_PHASE))));
       const share = Math.min(1, Math.max(0, passed / (PER_PHASE * PHASES)));
       section.style.setProperty("--passed", share.toFixed(4));
@@ -46,8 +47,8 @@ export function Process() {
     <section
       ref={sectionRef}
       aria-labelledby="process-title"
-      style={{ "--screens": PER_PHASE * PHASES + 1 } as CSSProperties}
-      className="relative bg-surface-container-low text-on-surface pinned:h-[calc(var(--screens)*100svh)]"
+      style={{ "--steps": PER_PHASE * PHASES } as CSSProperties}
+      className="relative bg-surface-container-low text-on-surface pinned:h-[calc(var(--steps)*var(--step)+100svh)]"
     >
       <div id="process" tabIndex={-1} className="absolute top-0 outline-none pinned:top-20" />
       <div className="process-stage room-gutter relative py-section pinned:sticky pinned:top-0 pinned:h-svh pinned:overflow-clip">
