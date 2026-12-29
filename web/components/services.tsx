@@ -1,13 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { services } from "@/content/home";
 import { watchContext } from "@/lib/room/context";
 import { isPinned, PINNED_QUERY, ROOM_ID, SERVICES_ID, followTime, smallScreen, stepLength, WALL_EVENT, wallSlide } from "@/lib/room/pinned";
 import { alongAt, arrive, isAwake, layOut, type Layout, LENGTH, placeAt, stepBack, textAt } from "@/lib/services/path";
 import { createWall } from "@/lib/services/wall";
-import light from "@/public/services/light.webp";
-import office from "@/public/tour/01-hall.webp";
 import { Go } from "./go";
 import { Icon } from "./icons";
 import { Words } from "./words";
@@ -16,6 +15,11 @@ const label = "font-label text-label-sm uppercase";
 /** Seconds for the services to grow in, the fins to turn, and the last door to slide. */
 const SECONDS = [3, 3, 2.2];
 const READ_SECONDS = 0.55;
+/**
+ * The pictures that the wall needs. Their addresses stay the same in every version of the website, so
+ * that a page which was opened before an update still finds them.
+ */
+const PICTURES = { light: "/services/light.webp", photo: "/tour/01-hall.webp" };
 
 export function Services() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -94,13 +98,23 @@ export function Services() {
                 key={item.kicker}
                 data-copy={copyState(index + 1)}
                 data-stand
-                className="service-item grid gap-gutter-xs py-gutter-md lg:grid-cols-12 lg:items-baseline lg:gap-gutter-lg lg:py-gutter-lg"
+                className="service-item grid gap-gutter-xs py-gutter-lg md:grid-cols-[2fr_3fr] md:grid-rows-[auto_auto_1fr] md:gap-x-gutter-xl"
               >
-                <p className={`${label} rise text-secondary lg:col-span-2 pinned:text-on-surface`}>{item.kicker}</p>
-                <h3 className="service-title text-title-md lg:col-span-4 lg:text-title-lg">
+                {/* The opening as a still, for the plain list. */}
+                <Image
+                  src={`/services/opening-${index + 1}.webp`}
+                  alt={item.alt}
+                  width={1264}
+                  height={1344}
+                  sizes="(min-width: 768px) 30vw, 100vw"
+                  quality={85}
+                  className="mb-gutter-sm h-auto w-full md:row-span-3 md:mb-0 pinned:hidden"
+                />
+                <p className={`${label} rise text-secondary pinned:text-on-surface`}>{item.kicker}</p>
+                <h3 className="service-title text-title-md lg:text-title-lg">
                   <Words text={item.title} />
                 </h3>
-                <div className="lg:col-span-6">
+                <div>
                   <p className="service-text rise text-body-sm text-pretty text-on-surface-variant lg:text-body-md pinned:text-on-surface">
                     {item.description}
                   </p>
@@ -283,7 +297,7 @@ function play(
     window.clearTimeout(timer);
     startWatcher.disconnect();
     try {
-      wall = createWall(canvas, { light: light.src, photo: office.src });
+      wall = createWall(canvas, PICTURES);
       if (!wall) throw new Error("WebGL2 is not available");
       wall.load().then(warmUp).catch(fail);
     } catch (error) {

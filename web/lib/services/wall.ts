@@ -379,6 +379,20 @@ void main(){
   o = vec4(col.rgb + (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .016 * col.a, col.a);
 }`;
 
+/** A phone may lose its connection for a moment, so it tries three times. */
+async function download(url: string, signal: AbortSignal) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error(`${response.status} for ${url}`);
+      return await response.blob();
+    } catch (error) {
+      if (signal.aborted || attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 700));
+    }
+  }
+}
+
 /** Prepares the wall on its own canvas. Returns null if the browser has no WebGL2. */
 export function createWall(canvas: HTMLCanvasElement, urls: { light: string; photo: string }) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
@@ -399,10 +413,8 @@ export function createWall(canvas: HTMLCanvasElement, urls: { light: string; pho
   const photo = texture(false, true);
 
   const fetchPicture = async (url: string, target: WebGLTexture, isLight: boolean) => {
-    const response = await fetch(url, { signal: abort.signal });
-    if (!response.ok) throw new Error(`${response.status} for ${url}`);
     // The light picture holds light, not colour, so the browser must not adjust it.
-    const picture = await createImageBitmap(await response.blob(), isLight ? { colorSpaceConversion: "none" } : {});
+    const picture = await createImageBitmap(await download(url, abort.signal), isLight ? { colorSpaceConversion: "none" } : {});
     if (abort.signal.aborted) return;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, target);

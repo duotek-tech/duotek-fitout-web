@@ -39,7 +39,7 @@ export function About() {
 
         <div className="mt-section grid gap-gutter-xl lg:mt-24 lg:grid-cols-12">
           {/* The words light up one after another. */}
-          <p className="statement font-display text-headline-lg-mobile text-pretty lg:col-span-7 lg:text-headline-lg">
+          <p className="statement font-display text-title-lg leading-snug text-pretty lg:col-span-7 lg:text-headline-lg-mobile">
             {words.map((word, index) => (
               <span key={index} style={{ "--w": (index / words.length).toFixed(3) } as CSSProperties}>
                 {word}{" "}

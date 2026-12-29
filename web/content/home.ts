@@ -51,24 +51,28 @@ export const services = {
       kicker: "01 / Enabling",
       title: "Shell & Core Strip-Out",
       description: "Site survey, removal of the old fit-out, laser floor-levelling and slab preparation, so that new work starts on a clean, true base.",
+      alt: "Bare concrete room with a laser level on a tripod that marks the floor and the walls",
     },
     {
       slug: "mep-building-services",
       kicker: "02 / Systems",
       title: "MEP & Building Services",
       description: "Air-conditioning, fresh air, power, fire safety, data cabling and lighting control, coordinated in one ceiling.",
+      alt: "Air duct, insulated pipes, a red sprinkler pipe and a cable tray, one above the other",
     },
     {
       slug: "partitions-architectural-finishes",
       kicker: "03 / Joinery",
       title: "Partitions & Architectural Finishes",
       description: "Acoustic glass partitions, stone and timber surfaces, made-to-measure joinery, and ceilings that keep rooms quiet.",
+      alt: "Upright oak fins in front of a dark metal frame",
     },
     {
       slug: "authority-approvals-handover",
       kicker: "04 / Turnkey",
       title: "Authority Approvals & Handover",
       description: "Landlord NOC, authority permits, testing, snagging and one complete handover file, so that you can move in.",
+      alt: "Open door with a card reader and a view into the finished office",
     },
   ],
 } as const;
@@ -151,7 +155,7 @@ export const process = {
 export const about = {
   kicker: "04 · About Duotek Interiors",
   title: "One group for the office and the technology inside it.",
-  text: "Duotek Interiors is the office fit-out division of Duotek Group. It brings building services, partitions and joinery under one accountable team. The Group adds networks, telephony, CCTV and access control, so cables and equipment are planned before walls and ceilings close.",
+  text: "Duotek Interiors is the office fit-out division of Duotek Group. One team plans building services, partitions and joinery, together with the Group's networks, CCTV and access control.",
   /** Three pictures that slide together. */
   disciplines: [
     { name: "MEP engineering", alt: "Air ducts, copper pipes and a cable tray above an office" },
