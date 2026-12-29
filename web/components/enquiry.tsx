@@ -1,8 +1,7 @@
 "use client";
 
 import { type SyntheticEvent, useRef, useState } from "react";
-import { enquiry } from "@/content/home";
-import { Icon } from "./icons";
+import { contact, enquiry } from "@/content/home";
 import { Reveal } from "./reveal";
 import { Words } from "./words";
 
@@ -10,10 +9,18 @@ const label = "font-label text-label-sm uppercase";
 const { fields } = enquiry;
 type Errors = { name?: string; email?: string };
 
+/** An email to Duotek with the details, for the visitor's own email app. */
+function draft(data: FormData) {
+  const lines = (["name", "email", "company", "area", "notes"] as const)
+    .map((name) => [fields[name].label.replace(" *", ""), String(data.get(name)).trim()])
+    .filter(([, value]) => value)
+    .map(([title, value]) => `${title}: ${value}`);
+  return `mailto:${contact.email}?subject=${encodeURIComponent(enquiry.subject)}&body=${encodeURIComponent(lines.join("\r\n\r\n"))}`;
+}
+
 /**
- * The form checks what is typed, but it sends nothing: there is no approved recipient yet. It
- * says so before and after the button is pressed. Connect it only to an address the owner
- * has approved, and check the data again on the server.
+ * The form checks what is typed and opens the visitor's email app with the details. This website
+ * sends and stores nothing, and it says so.
  */
 export function Enquiry() {
   const [errors, setErrors] = useState<Errors>({});
@@ -29,7 +36,8 @@ export function Enquiry() {
     setErrors(found);
     setComplete(!found.name && !found.email);
     const first = found.name ? "name" : found.email ? "email" : null;
-    if (first) (event.currentTarget.elements.namedItem(first) as HTMLInputElement).focus();
+    if (!first) Object.assign(document.createElement("a"), { href: draft(data) }).click();
+    else (event.currentTarget.elements.namedItem(first) as HTMLInputElement).focus();
   };
   const onInput = (event: SyntheticEvent<HTMLFormElement>) => {
     const { name } = event.target as HTMLInputElement;
@@ -49,11 +57,28 @@ export function Enquiry() {
           <p className="rise max-w-[44ch] text-body-md text-pretty lg:text-body-lg">{enquiry.intro}</p>
           <div className="rise mt-gutter-lg border-t border-on-surface/25 pt-gutter-md">
             <p className={`${label} text-on-secondary-container`}>{enquiry.direct.kicker}</p>
-            <p className="mt-2 max-w-[40ch] text-body-md text-pretty">{enquiry.direct.text}</p>
-            <a href={enquiry.direct.link.href} className="button-line">
-              {enquiry.direct.link.label}
-              <Icon name="arrowForward" className="text-title-md" />
-            </a>
+            <dl className="mt-gutter-sm grid grid-cols-[auto_1fr] gap-x-gutter-lg gap-y-2 text-body-md">
+              <dt>{enquiry.direct.phone}</dt>
+              <dd>
+                <a href={`tel:${contact.phone.value}`} className="nav-link">
+                  {contact.phone.label}
+                </a>
+              </dd>
+              <dt>{enquiry.direct.email}</dt>
+              <dd>
+                <a href={`mailto:${contact.email}`} className="nav-link">
+                  {contact.email}
+                </a>
+              </dd>
+              <dt>{enquiry.direct.address}</dt>
+              <dd>
+                <a href={contact.map} className="nav-link">
+                  {contact.street}, {contact.city}
+                </a>
+              </dd>
+              <dt>{enquiry.direct.hours}</dt>
+              <dd>{contact.hours}</dd>
+            </dl>
           </div>
         </Reveal>
 
@@ -64,7 +89,7 @@ export function Enquiry() {
           <Field name="area" label={fields.area.label} placeholder={fields.area.placeholder} />
           <label className="flex flex-col gap-1.5 sm:col-span-2">
             <span className="text-label-lg">{fields.notes.label}</span>
-            <textarea name="notes" rows={4} maxLength={2000} placeholder={fields.notes.placeholder} className="field resize-y" />
+            <textarea name="notes" rows={4} maxLength={1000} placeholder={fields.notes.placeholder} className="field resize-y" />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-gutter-md sm:col-span-2">
             <p className="text-body-sm text-on-surface-variant">{enquiry.note}</p>
@@ -73,7 +98,15 @@ export function Enquiry() {
             </button>
           </div>
           <p role="status" data-shown={complete} className="enquiry-result text-body-md sm:col-span-2">
-            {complete && enquiry.result}
+            {complete && (
+              <>
+                {enquiry.result}{" "}
+                <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
+                  {contact.email}
+                </a>
+                .
+              </>
+            )}
           </p>
         </form>
       </div>

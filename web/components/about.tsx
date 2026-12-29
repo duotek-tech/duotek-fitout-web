@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { about, hero } from "@/content/home";
+import { about } from "@/content/home";
 import acoustic from "@/public/about/acoustic.webp";
 import joinery from "@/public/about/joinery.webp";
 import mep from "@/public/about/mep.webp";
@@ -25,10 +25,6 @@ export function About() {
 
         {/* Three disciplines slide together into one picture while the visitor scrolls. */}
         <div className="slabs mt-gutter-xl lg:mt-section">
-          <p className={`${label} mb-gutter-md flex items-center gap-2 text-secondary`}>
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-secondary" />
-            {hero.conceptLabel}
-          </p>
           <ul role="list" className="grid grid-cols-3">
             {about.disciplines.map((item, index) => (
               <li key={item.name} className="slab" style={{ "--side": index - 1 } as CSSProperties}>

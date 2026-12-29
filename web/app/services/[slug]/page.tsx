@@ -11,7 +11,7 @@ import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Words } from "@/components/words";
-import { hero, process, services as list } from "@/content/home";
+import { process, services as list } from "@/content/home";
 import { findService, servicePages, services } from "@/content/services";
 import { stills } from "@/lib/model/stills";
 import { isComplete } from "@/lib/parts";
@@ -64,12 +64,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
             <Image src={stills[service.phase]} alt={process.phases[service.phase].alt} sizes="(min-width: 1024px) 60vw, 110vw" quality={85} preload className="absolute inset-0 size-full" />
             <Model phase={service.phase} className="absolute inset-0 size-full" />
           </div>
-          <p className={`${label} room-gutter absolute inset-x-0 bottom-4 z-10 flex justify-end text-secondary`}>
-            <span className="flex items-center gap-2 rounded-sm bg-surface-container-low/90 px-2 py-1">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-secondary" />
-              {hero.conceptLabel}
-            </span>
-          </p>
         </div>
 
         <div className="room-gutter grid gap-section py-section lg:grid-cols-12 lg:gap-gutter-xl lg:py-28">

@@ -1,19 +1,19 @@
-// Single source for visible text. Wording comes from the Stitch desktop design.
-// Do not reword without the owner's approval; approved changes are listed in README.md.
+// Single source for visible text. The first wording came from the Stitch desktop design. On
+// 29 December 2026 the owner asked for final texts instead of the concept ones, see README.md. Say only what is true: no invented projects, clients or numbers.
 
-/** For search engines and shared links. New text, not from Stitch. */
+/** For search engines and shared links. */
 export const metadata = {
   siteName: "Duotek Interiors",
-  title: "Office Fit-Out in the UAE, from Shell to Workspace",
+  title: "Office Fit-Out Company in Dubai, UAE | Duotek Interiors",
   description:
-    "Office fit-out in the UAE from bare shell to finished workspace: strip-out, MEP, partitions, joinery, approvals and handover. A proposed Duotek Group division.",
-  previewAlt: "Reception with a limestone desk, oak slats and a waiting area, and glass doors to the office. Concept visualisation.",
+    "Office fit-out in Dubai and across the UAE: strip-out, MEP, partitions, joinery and approvals, planned with IT, CCTV and access control by Duotek Group.",
+  previewAlt: "Reception with a limestone desk, oak slats and a waiting area, and glass doors to the office",
 } as const;
 
 export const header = {
   skipLink: "Skip to main content",
   brand: "DUOTEK INTERIORS",
-  brandNote: "Concept · UAE",
+  brandNote: "Office fit-out · UAE",
   nav: [
     // "Transformation" in Stitch. Changed at the owner's request, see README.md.
     { label: "Office Tour", href: "#office-tour" },
@@ -25,157 +25,154 @@ export const header = {
 } as const;
 
 export const hero = {
-  divisionLabel: "Duotek Group · Proposed Fit-Out Division",
-  conceptLabel: "Concept visualisation",
-  title: "Shell-to-workspace fit-out for UAE offices.",
-  /** Changed at the owner's request, see README.md. */
+  divisionLabel: "A division of Duotek Group",
+  title: "Office fit-out in the UAE, from shell to workspace.",
   intro:
-    "Walk through one finished office, where coordinated MEP engineering, acoustic partitioning and bespoke joinery come together in a calm, enduring workspace.",
-  sequenceCta: { label: "Explore 01–05 Sequence", href: "#office-tour" },
+    "Building works, air-conditioning, joinery, approvals and technology, planned by one team.",
+  sequenceCta: { label: "Take the tour", href: "#office-tour" },
   enquiryCta: { label: "Request Consultation", href: "#enquiry" },
-  /** Read out by screen readers only. New text, not from Stitch. */
+  /** Read out by screen readers only. */
   doorLabel: "Open the doors",
   imageAlt:
-    "Contemporary Dubai office interior in warm honed limestone, natural rift-cut oak joinery, matte charcoal glass partitions, and neutral bouclé seating",
+    "Office interior in warm honed limestone, natural rift-cut oak joinery, matte charcoal glass partitions, and neutral bouclé seating",
 } as const;
 
-// Taken from the Stitch draft. The owner has not confirmed these services yet.
+// The four services come from the Stitch draft.
 export const services = {
   kicker: "02 · Services",
-  title: "Commercial fit-out capabilities.",
+  title: "Everything an office fit-out needs.",
   intro:
-    "Coordinated delivery across base-build engineering, acoustic architecture, and bespoke joinery for UAE commercial leases.",
-  /** New text. It leads to the page of a service, see services.ts. */
+    "Four scopes, one plan. Take the complete fit-out, or only the part that your office is missing.",
+  /** Leads to the page of a service, see services.ts. */
   more: "More about this service",
   items: [
     {
       slug: "shell-and-core-strip-out",
       kicker: "01 / Enabling",
       title: "Shell & Core Strip-Out",
-      description: "Condition surveys, laser floor-leveling, demolition, and slab preparation ahead of MEP first-fix.",
+      description: "Site survey, removal of the old fit-out, laser floor-levelling and slab preparation, so that new work starts on a clean, true base.",
     },
     {
       slug: "mep-building-services",
       kicker: "02 / Systems",
       title: "MEP & Building Services",
-      description: "Chilled-water HVAC, fresh-air distribution, fire life safety, structured cabling, and lighting control.",
+      description: "Air-conditioning, fresh air, power, fire safety, data cabling and lighting control, coordinated in one ceiling.",
     },
     {
       slug: "partitions-architectural-finishes",
       kicker: "03 / Joinery",
       title: "Partitions & Architectural Finishes",
-      description: "Double-glazed acoustic partitioning, honed limestone cladding, rift-cut oak millwork, and acoustic ceilings.",
+      description: "Acoustic glass partitions, stone and timber surfaces, made-to-measure joinery, and ceilings that keep rooms quiet.",
     },
     {
       slug: "authority-approvals-handover",
       kicker: "04 / Turnkey",
       title: "Authority Approvals & Handover",
-      description: "Landlord NOC coordination, authority sign-off, air-balancing, snagging, and complete O&M handover.",
+      description: "Landlord NOC, authority permits, testing, snagging and one complete handover file, so that you can move in.",
     },
   ],
 } as const;
 
-// The walk through the office. The room names are the owner's. The descriptions of
-// Reception, Cabins and Meeting room come from the Stitch gallery, the one of Senior office from its
-// finished stage. The 3D model in assets/concepts/office-tour-v1 is built to match them. The title is new.
+// The walk through the office. The room names are the owner's. The texts say what can be seen in the 3D
+// model in assets/concepts/office-tour-v1.
 export const tour = {
   title: "Five rooms of one office.",
   /** Read out for the plus sign on the room signs of phones. */
   more: "About this room",
-  cta: { label: "Discuss Fit-Out Scope", href: "#enquiry" },
+  cta: { label: "Discuss your office", href: "#enquiry" },
   skipLink: "Skip the walk through the office",
   rooms: [
     {
       number: "01",
       name: "Reception",
-      description: "Monolithic honed limestone desk paired with vertical oak timber slats and neutral bouclé seating.",
+      description: "A honed limestone desk, oak slats and a waiting lounge. Behind it, glass doors open with an access card.",
       alt: "Reception with a limestone desk, oak slats, a waiting area with a sofa and armchairs, and glass doors to the office",
     },
     {
       number: "02",
       name: "Office hall",
-      // New text, not from Stitch. Approved by the owner on 26 December 2026.
       description: "Open workspace along the garden windows, with a lounge under oak baffles and glass-fronted cabins beside it.",
       alt: "Office hall with a lounge and workstations along the garden windows, and a glass meeting room at the far end",
     },
     {
       number: "03",
       name: "Cabins",
-      description: "Quiet collaboration suite balancing upholstered acoustic panels with natural daylight.",
+      description: "Quiet rooms for focused work and small meetings, with daylight and upholstered acoustic panels.",
       alt: "Glass-fronted cabin with a round table, four chairs and upholstered acoustic wall panels",
     },
     {
       number: "04",
       name: "Meeting room",
-      description: "Double-glazed acoustic partitions, rift-cut oak table, and honed limestone feature wall.",
+      description: "Double glazing keeps conversations inside. Screen, power and data are planned around the oak table.",
       alt: "Meeting room with a long oak table, pale chairs, a screen and a limestone wall",
     },
     {
       number: "05",
       name: "Senior office",
       description:
-        "Completed contemporary Dubai executive workspace in honed warm limestone, natural rift-cut oak joinery, matte charcoal framing, and neutral upholstery.",
+        "Made-to-measure oak shelves with built-in light, a limestone wall and space to receive two visitors.",
       alt: "Senior office with an oak desk, lit oak shelves, visitor chairs and a planted window",
     },
   ],
 } as const;
 
 export const process = {
-  kicker: "03 · Process Timeline",
-  title: "Predictable milestones from survey to handover.",
-  cta: { label: "Request Milestone Schedule", href: "#enquiry" },
+  kicker: "03 · Process",
+  title: "Four phases, from survey to handover.",
+  cta: { label: "Plan your project", href: "#enquiry" },
   phases: [
     {
       kicker: "Phase 01",
       title: "Brief & Site Survey",
-      description: "Headcount zoning, base-build MEP audit, and preliminary budget alignment.",
+      description: "We measure the space, check the existing services, and agree on people, rooms and budget.",
       alt: "Model of the bare office floor from above, with coloured areas for each room",
     },
     {
       kicker: "Phase 02",
       title: "Design & Approvals",
-      description: "Material sample sign-off, IFC drawings, and landlord / authority submissions.",
+      description: "Layout, construction drawings and real material samples, then submission to landlord and authority.",
       alt: "The same model with white walls, glass and furniture that show the design",
     },
     {
       kicker: "Phase 03",
       title: "Site Fit-Out & Joinery",
-      description: "MEP first-fix, acoustic glazing, stone cladding, and off-site oak millwork.",
+      description: "Ducts, power and data first, then walls, glass and stone, while the joinery is made in the workshop.",
       alt: "The same model with ducts and cable trays, oak walls, glass partitions and finished floors",
     },
     {
       kicker: "Phase 04",
       title: "Testing & Handover",
-      description: "Air-balancing, acoustic verification, snag resolution, and move-in readiness.",
+      description: "Every system is tested, open points are corrected, and you receive the handover file.",
       alt: "The finished office model with furniture, plants and pictures",
     },
   ],
 } as const;
 
 export const about = {
-  kicker: "04 · About the Proposed Division",
-  title: "Duotek Group commercial fit-out, structured for UAE business clients.",
-  text: "This concept defines a dedicated interior fit-out division associated with Duotek Group, uniting MEP engineering, acoustic architecture, and bespoke joinery under a single accountable delivery team.",
-  /** The three disciplines of the text above, as three pictures that slide together. */
+  kicker: "04 · About Duotek Interiors",
+  title: "One group for the office and the technology inside it.",
+  text: "Duotek Interiors is the office fit-out division of Duotek Group. It brings building services, partitions and joinery under one accountable team. The Group adds networks, telephony, CCTV and access control, so cables and equipment are planned before walls and ceilings close.",
+  /** Three pictures that slide together. */
   disciplines: [
     { name: "MEP engineering", alt: "Air ducts, copper pipes and a cable tray above an office" },
     { name: "Acoustic architecture", alt: "Glass partitions of the cabins and ribbed, upholstered wall panels" },
     { name: "Bespoke joinery", alt: "Oak slats and shelves" },
   ],
   facts: [
-    { name: "Parent Group", value: "Duotek Group (Proposed Division)" },
-    { name: "Target Region", value: "UAE Commercial Districts" },
+    { name: "Part of", value: "Duotek Group" },
+    { name: "Based in", value: "Al Nahda 1, Dubai" },
+    { name: "Projects", value: "Offices across the UAE" },
   ],
-  /** From https://duotek.ae/about/, read on 25 December 2026. This is the Group's work, not the division's. */
+  /** From https://duotek.ae/about/, read on 29 December 2026. This is the Group's work, not the division's. */
   group: {
     name: "Duotek Group",
-    text: "Established in Dubai in 2015. The Group provides IT, ELV and software solutions for businesses and connected properties across the UAE.",
+    text: "Established in Dubai in 2015. The Group plans, installs and supports IT, ELV and software systems for businesses and connected properties across the UAE.",
     link: { label: "Visit duotek.ae", href: "https://duotek.ae/" },
   },
 } as const;
 
-// New text, written for visitors who search for an office fit-out. It makes no promises about
-// price, time or past work, because the division is new.
+// Written for visitors who search for an office fit-out, and for the answers of AI assistants. Every
+// number names its source. Check the sources once a year.
 export const questions = {
   kicker: "05 · Questions",
   title: "Good questions before an office fit-out.",
@@ -183,14 +180,20 @@ export const questions = {
     {
       question: "What does an office fit-out include?",
       answer:
-        "Everything that turns an empty floor into a place to work: survey and strip-out, air-conditioning, power, data and lighting, partitions, ceilings, floors, joinery and furniture, and the approvals and tests before you move in.",
+        "Everything that turns an empty floor into a place to work: survey and strip-out, air-conditioning, power, data and lighting, partitions, ceilings, floors and joinery, and the approvals and tests before you move in.",
       link: { label: "See the four services", href: "/#services" },
     },
     {
-      question: "What is the difference between shell and core, Category A and Category B?",
+      question: "How much does an office fit-out cost in Dubai?",
       answer:
-        "Shell and core is the base building with bare office floors. Category A usually adds the landlord's basic finishes, such as raised floors, ceilings and general lighting. Category B is the tenant's own fit-out: meeting rooms, cabins, joinery, branding and furniture. These terms have no fixed definition, so check what your lease includes.",
-      link: { label: "Shell & core strip-out", href: "/services/shell-and-core-strip-out" },
+        "As a guide to the market, Turner & Townsend puts the average medium-specification office fit-out in Dubai and Abu Dhabi at AED 11,077 per square metre in 2026, about AED 1,030 per square foot. This is not our price. Yours depends on the area, the condition of the space, the air-conditioning and fire systems, and the amount of glass and joinery. A survey and a clear brief give you a real figure.",
+      link: { label: "Turner & Townsend cost guide 2026", href: "https://reports.turnerandtownsend.com/office-fit-out-cost-guide-2026/dubai-and-abu-dhabi" },
+    },
+    {
+      question: "How long does an office fit-out take?",
+      answer:
+        "It depends on the area, the condition of the space, the approvals and the joinery. Approvals and made-to-order items often set the pace, so they should start early. A realistic schedule comes after the site survey, not before it.",
+      link: null,
     },
     {
       question: "Which approvals does an office fit-out need in the UAE?",
@@ -199,58 +202,77 @@ export const questions = {
       link: { label: "Approvals and handover", href: "/services/authority-approvals-handover" },
     },
     {
-      question: "How long does an office fit-out take?",
+      question: "Can you include IT, CCTV and access control in the same project?",
       answer:
-        "It depends on the area, the condition of the shell, the approvals and the joinery. Approvals and made-to-order items often set the pace, so they should start early. A realistic schedule comes after the site survey, not before it.",
-      link: null,
+        "Yes. Duotek Group installs structured cabling, network racks, telephony, CCTV and access control. When these are planned together with the fit-out, the cable routes are ready before walls and ceilings close.",
+      link: { label: "ELV systems of Duotek Group", href: "https://duotek.ae/elv-services/" },
     },
     {
-      question: "What decides the cost of an office fit-out?",
+      question: "What is the difference between shell and core, Category A and Category B?",
       answer:
-        "Mainly the floor area, the condition of the space, how much the air-conditioning and fire systems must change, the amount of glass and joinery, and the finishes. A survey and a clear brief give a better figure than a rate per square metre.",
+        "Shell and core is the base building with bare office floors. Category A usually adds the landlord's basic finishes, such as raised floors, ceilings and general lighting. Category B is the tenant's own fit-out: meeting rooms, cabins, joinery, branding and furniture. These terms have no fixed definition, so check what your lease includes.",
+      link: { label: "Shell & core strip-out", href: "/services/shell-and-core-strip-out" },
+    },
+    {
+      question: "Where do you work?",
+      answer: "We are based in Al Nahda 1, Dubai, and take on offices across the UAE, depending on the scope and the location of the project.",
       link: null,
     },
     {
       question: "Do the pictures on this website show finished projects?",
-      answer:
-        "No. The division is new. The office you walk through is a 3D model made for this website, to show the approach and the materials. It is marked as a concept visualisation.",
+      answer: "No. The office you walk through is a 3D visualisation that we made for this website. It shows how the parts of a fit-out work together.",
       link: null,
     },
   ],
 } as const;
 
+/** The public contact details of Duotek Group, from https://duotek.ae/contact/ on 29 December 2026. */
+export const contact = {
+  company: "Duotek International LLC",
+  phone: { label: "+971 50 504 9838", value: "+971505049838" },
+  email: "sales@duotek.ae",
+  street: "MAI Tower, Office 1301, Suite 13, Al Nahda 1",
+  city: "Dubai",
+  map: "https://www.google.com/maps?cid=6756720252528816224",
+  hours: "Mon–Fri 08:30–17:30 · Sat 08:30–13:00",
+} as const;
+
 export const enquiry = {
   kicker: "06 · Project Enquiry",
-  title: "Discuss your UAE office fit-out.",
-  intro: "Share your target location, approximate floorplate area, and lease timeline to arrange an initial consultation.",
+  title: "Tell us about your office.",
+  intro: "Share the location, the approximate area and your lease dates. That is enough for a first conversation.",
   fields: {
     name: { label: "Full name *", error: "Please enter your full name." },
     email: { label: "Work email *", placeholder: "name@company.ae", error: "Please enter a valid work email address." },
-    company: { label: "Company / Organization" },
-    area: { label: "Location & Approximate Area", placeholder: "e.g. DIFC / Business Bay · 450 sqm" },
+    company: { label: "Company" },
+    area: { label: "Location and approximate area", placeholder: "e.g. Business Bay, 450 sqm" },
     notes: {
-      label: "Project Scope Notes",
-      placeholder: "Describe current shell condition, target move-in window, or key room requirements.",
+      label: "About the project",
+      placeholder: "The condition of the space today, the date you want to move in, and the rooms you need.",
     },
   },
-  submit: "Submit Project Enquiry",
-  /** The form has no recipient yet, so it must never look as if it sends something. */
-  note: "Concept UI form · No data is transmitted.",
-  result: "Your details are complete, but nothing was sent. This form is not connected yet.",
-  direct: {
-    kicker: "Direct Contact",
-    text: "Until this form is connected, please contact Duotek Group directly.",
-    link: { label: "Duotek Group contact page", href: "https://duotek.ae/contact/" },
-  },
+  submit: "Continue by email",
+  /** The form hands the details to the visitor's own email app. It must not look as if it sends by itself. */
+  note: "This opens your email app. Nothing is sent or stored by this website.",
+  result: "Your email app should open with these details. Press send there to reach us. If nothing opens, write to",
+  subject: "Office fit-out enquiry",
+  direct: { kicker: "Direct Contact", phone: "Phone", email: "Email", address: "Office", hours: "Hours" },
 } as const;
 
 export const footer = {
   brand: "DUOTEK INTERIORS",
-  note: "Proposed Commercial Fit-Out Division · UAE",
-  concept: "All interiors on this website are concept visualisations, not completed client projects.",
+  note: "The office fit-out division of Duotek Group, Dubai.",
+  pictures: "The interiors on this website are 3D visualisations, not photographs of completed projects.",
   pagesTitle: "Website",
   servicesTitle: "Services",
   groupTitle: "Group",
+  groupLinks: [
+    { label: "Duotek Group", href: "https://duotek.ae/" },
+    { label: "ELV systems", href: "https://duotek.ae/elv-services/" },
+    { label: "IT services", href: "https://duotek.ae/it-services/" },
+    { label: "Privacy", href: "https://duotek.ae/privacy/" },
+  ],
+  rights: "© 2026 Duotek International LLC. All rights reserved.",
 } as const;
 
 export const notFound = {

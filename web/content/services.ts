@@ -1,6 +1,5 @@
-// The page of each service. The titles and the four services come from Stitch. All other text is
-// new: it explains the work in general terms and makes no claims about past projects.
-// The facts about approvals were checked on 25 December 2026 against the sources linked in the text.
+// The page of each service. The text explains the work in general terms and makes no claims about
+// past projects. The facts about approvals were checked on 29 December 2026 against the linked sources.
 
 type Link = { label: string; href: string };
 
@@ -26,15 +25,15 @@ export const servicePages = {
   prepareText: "With these at hand, the first conversation goes much further.",
   questionsTitle: "Questions",
   next: "Next service",
-  cta: { label: "Discuss Fit-Out Scope", href: "/#enquiry" },
+  cta: { label: "Discuss your office", href: "/#enquiry" },
 } as const;
 
 export const services: Service[] = [
   {
     slug: "shell-and-core-strip-out",
-    metaTitle: "Office Strip-Out and Shell & Core Works, UAE",
+    metaTitle: "Office Strip-Out and Shell & Core in Dubai",
     metaDescription:
-      "What happens before an office fit-out: condition survey, strip-out, laser floor-levelling and slab preparation for offices in the UAE.",
+      "What happens before an office fit-out: condition survey, strip-out, laser floor-levelling and slab preparation for offices in Dubai and across the UAE.",
     lead: "Before new walls and services go in, the space has to be measured, cleared and level. This scope takes an office from its present condition to a clean shell that is ready for MEP first-fix.",
     covers: [
       { title: "Condition survey", text: "A record of the slab, columns, façade line, risers and existing services, compared with the landlord's drawings." },
@@ -67,9 +66,9 @@ export const services: Service[] = [
   },
   {
     slug: "mep-building-services",
-    metaTitle: "MEP Services for Office Fit-Out, UAE",
+    metaTitle: "Office MEP and Air-Conditioning in Dubai",
     metaDescription:
-      "MEP for UAE office fit-outs explained: chilled-water HVAC, fresh air, fire and life safety, structured cabling and lighting control, planned as one system.",
+      "Office MEP in Dubai and across the UAE: chilled-water air-conditioning, fresh air, power, fire safety, structured cabling and lighting control in one plan.",
     lead: "Air, power, data, water and fire safety decide how an office feels and whether it can open. This scope plans them together, so that ducts, trays and lights share one ceiling without clashes.",
     covers: [
       { title: "Chilled-water HVAC", text: "Fan coil units, ducts and pipes connected to the building's chilled water, with separate zones for open areas, cabins and meeting rooms." },
@@ -96,17 +95,17 @@ export const services: Service[] = [
       },
       {
         question: "Who takes care of CCTV, access control and telephony?",
-        answer: "These are ELV (extra-low voltage) systems. Duotek Group already provides them in the UAE. Planning them together with the fit-out keeps cables out of finished walls and ceilings.",
-        link: { label: "ELV services of Duotek Group", href: "https://duotek.ae/services/" },
+        answer: "Duotek Group. These are ELV (extra-low voltage) systems, and the Group plans and installs them in Dubai and across the UAE. Planned together with the fit-out, their cables are in place before walls and ceilings close.",
+        link: { label: "ELV systems of Duotek Group", href: "https://duotek.ae/elv-services/" },
       },
     ],
     phase: 2,
   },
   {
     slug: "partitions-architectural-finishes",
-    metaTitle: "Office Partitions, Joinery and Finishes, UAE",
+    metaTitle: "Office Partitions and Joinery in Dubai",
     metaDescription:
-      "Acoustic glass partitions, limestone cladding, oak joinery and acoustic ceilings for UAE offices: what to decide, and what makes a meeting room quiet.",
+      "Acoustic glass partitions, stone, oak joinery and acoustic ceilings for offices in Dubai and the UAE: what to decide, and what makes a meeting room quiet.",
     lead: "Walls, glass, stone and timber give an office its character and its quiet. This scope brings partitions, cladding, joinery and ceilings into one set of details.",
     covers: [
       { title: "Double-glazed acoustic partitions", text: "Two panes with an air gap in slim frames, with doors and seals chosen as part of the same system." },
@@ -139,7 +138,7 @@ export const services: Service[] = [
   },
   {
     slug: "authority-approvals-handover",
-    metaTitle: "Office Fit-Out Approvals and Handover, UAE",
+    metaTitle: "Office Fit-Out Approvals in Dubai, UAE",
     metaDescription:
       "Landlord NOC, authority permits, Civil Defence, testing, snagging and O&M handover: how approvals for an office fit-out work in Dubai and the other emirates.",
     lead: "An office can look finished and still not be ready to open. This scope follows the paperwork and the tests, from the first landlord submission to the last handover file.",
@@ -167,6 +166,11 @@ export const services: Service[] = [
         link: { label: "Fit-out permit of the Dubai Development Authority", href: "https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit" },
       },
       {
+        question: "How long does a fit-out permit take, and what does it cost?",
+        answer: "It depends on the authority. The Dubai Development Authority, for example, states two working days for a fit-out permit, a fee of AED 0.90 per square foot (at least AED 200, at most AED 10,000) and a validity of six months. The landlord's NOC and the approved drawings must be ready before that.",
+        link: { label: "Fees and documents of the Dubai Development Authority", href: "https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit" },
+      },
+      {
         question: "Is Civil Defence always involved?",
         answer: "Not in every small change. It matters when the work touches fire and life safety, such as sprinklers, alarms or exits. In areas of the Dubai Development Authority, the completion certificate of Dubai Civil Defence is required before the fit-out completion certificate.",
       },
@@ -175,7 +179,7 @@ export const services: Service[] = [
         answer: "Each emirate has its own municipality and its own steps, and free zones may add theirs. The principle stays the same: the landlord's consent first, then the authority, then inspection and completion.",
       },
     ],
-    remark: "Rules change. Please check the current requirements with building management and the authority before you apply. Last checked on 25 December 2026.",
+    remark: "Rules change. Please check the current requirements with building management and the authority before you apply. Last checked on 29 December 2026.",
     phase: 3,
   },
 ];

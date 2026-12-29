@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { hero, process } from "@/content/home";
+import { process } from "@/content/home";
 import { stills } from "@/lib/model/stills";
 import { isPinned, PINNED_QUERY, smallScreen, stepLength } from "@/lib/room/pinned";
 import { Icon } from "./icons";
@@ -74,14 +74,9 @@ export function Process() {
             ))}
             <Model phase={phase} className="absolute inset-0 size-full" />
           </div>
-          <p className={`${label} process-label flex items-center gap-2 rounded-sm bg-surface-container-low/90 px-2 py-1 text-secondary`}>
-            <span className="size-1.5 rounded-full bg-secondary" />
-            {hero.conceptLabel}
-          </p>
         </div>
 
-        <p className={`${label} mt-gutter-xl text-secondary pinned:hidden`}>{hero.conceptLabel}</p>
-        <ol role="list" className="process-list mt-gutter-md flex flex-col gap-gutter-xl pinned:mt-0 pinned:gap-0">
+        <ol role="list" className="process-list mt-gutter-xl flex flex-col gap-gutter-xl pinned:mt-0 pinned:gap-0">
           {process.phases.map((item, index) => (
             <li
               key={item.kicker}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { about, metadata, services } from "@/content/home";
+import { about, contact, metadata, questions, services } from "@/content/home";
 import type { Service } from "@/content/services";
 import { isComplete } from "./parts";
 
@@ -35,19 +35,43 @@ export function describe(path: string, title: string, description: string): Meta
   };
 }
 
-// Structured data (schema.org). It says only what the pages say: a proposed division of
-// Duotek Group. It has no address, phone number, rating or price, because none is approved.
+// Structured data (schema.org). It says only what the pages say. The address and the telephone number
+// are the public ones of Duotek Group. There is no rating, price or project, because there is none yet.
 
-const group = { "@type": "Organization", name: about.group.name, url: about.group.link.href };
-const division = {
+/** The Group uses the same "@id" on its own website, so that search engines connect the two. */
+const group = {
   "@type": "Organization",
+  "@id": "https://duotek.ae/#organization",
+  name: about.group.name,
+  legalName: contact.company,
+  url: about.group.link.href,
+  foundingDate: "2015",
+};
+const division = {
+  "@type": "HomeAndConstructionBusiness",
   "@id": absolute("/#organization"),
   name: metadata.siteName,
   url: absolute("/"),
+  image: absolute(preview.url),
   description: metadata.description,
   parentOrganization: group,
+  telephone: contact.phone.value,
+  email: contact.email,
+  address: { "@type": "PostalAddress", streetAddress: contact.street, addressLocality: contact.city, addressCountry: "AE" },
+  hasMap: contact.map,
+  openingHours: ["Mo-Fr 08:30-17:30", "Sa 08:30-13:00"],
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
+  knowsAbout: ["Office fit-out", ...(isComplete ? services.items.map((item) => item.title) : []), "ELV systems", "Structured cabling", "Access control"],
 };
+
+const faq = (items: readonly { question: string; answer: string }[]) => ({
+  "@type": "FAQPage",
+  mainEntity: items.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+});
 
 const catalog = {
   "@type": "OfferCatalog",
@@ -66,7 +90,7 @@ export const homeData = {
   "@graph": [
     { "@type": "WebSite", "@id": absolute("/#website"), name: metadata.siteName, url: absolute("/"), inLanguage: "en", publisher: { "@id": division["@id"] } },
     division,
-    ...(isComplete ? [catalog] : []),
+    ...(isComplete ? [catalog, faq(questions.items)] : []),
   ],
 };
 
@@ -80,7 +104,7 @@ export const serviceData = (service: Service, name: string) => ({
       url: absolute(`/services/${service.slug}`),
       serviceType: name,
       areaServed: division.areaServed,
-      provider: { "@type": "Organization", "@id": division["@id"], name: metadata.siteName, parentOrganization: group },
+      provider: division,
     },
     {
       "@type": "BreadcrumbList",
@@ -89,5 +113,6 @@ export const serviceData = (service: Service, name: string) => ({
         { "@type": "ListItem", position: 2, name, item: absolute(`/services/${service.slug}`) },
       ],
     },
+    faq(service.questions),
   ],
 });

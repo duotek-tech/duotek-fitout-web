@@ -1,6 +1,6 @@
 # Duotek Interiors website
 
-Status: draft implementation. Not approved for release. It is a concept for the management to review and may only be shown as a closed preview, see "Preview on Vercel".
+Status: design approved on 29 December 2026 and prepared for release. Not released yet: it still needs its final address, and it may only be shown as a closed preview until then, see "Preview on Vercel".
 
 The visitor opens a pair of doors and stands in a wide reception with a waiting area. Sliding glass doors lead on into a finished office: the hall, the cabins, the meeting room and the senior office.
 
@@ -96,23 +96,21 @@ SITE_URL=https://the-final-address SITE_INDEXING=on npm run build
 
 `SITE_URL` adds the canonical addresses. `SITE_INDEXING=on` removes "noindex" and fills `/sitemap.xml`. Never set it for a test address. After the release, the owner can add the website to Google Search Console and Bing Webmaster Tools and submit the sitemap there. Being indexed does not promise a position in the results.
 
-The structured data has no address, phone number, rating or price, because none is approved. When the division has an approved address and phone number, add them in `lib/site.ts`, and use exactly the same ones in a Google Business Profile.
+The structured data (`lib/site.ts`) names the division, its services, the questions with their answers, and the public address and phone number of Duotek Group from https://duotek.ae/contact/. Use exactly the same ones in a Google Business Profile. It has no rating, price or project, because there is none. `/llms.txt` is a plain summary for AI assistants and is made from the same texts.
 
-The text about approvals was checked on 25 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). Check it again before the release and once a year.
+The text about approvals, with the fee and the time for a permit, was checked on 29 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). The average cost comes from the [2026 guide of Turner & Townsend](https://reports.turnerandtownsend.com/office-fit-out-cost-guide-2026/dubai-and-abu-dhabi). Check both again before the release and once a year.
 
 ## What is shown
 
-The website ends in the senior office for now. The services with their pages, Process, About, Questions, Enquiry, the menu and the footer are finished but not part of the build. The switch is in `lib/parts.ts`:
+Everything. A short version that ends in the senior office, without services, enquiry, menu and footer, can be built with the switch in `lib/parts.ts`:
 
 ```bash
-NEXT_PUBLIC_PARTS=all npm run build
+NEXT_PUBLIC_PARTS=tour npm run build
 ```
-
-builds everything. On Vercel add `--build-env NEXT_PUBLIC_PARTS=all` to the deploy command. Without it the rest stays hidden.
 
 ## Preview on Vercel
 
-A preview for the management review, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.
+A closed preview, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.
 
 The local folder `web/.vercel` holds the connection to the project and stays out of Git. To put a new version on the preview, run this from `web/` with a clean working tree:
 
@@ -136,7 +134,19 @@ A film needs a new file name whenever its content changes, because browsers keep
 
 Some visitors get a plain page with the same pictures and text instead: reduced motion, screens under 560px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
 
+## Texts and pictures
+
+On 29 December 2026 the owner asked to replace the concept and placeholder texts with final ones. The rules for `content/`:
+
+- Say only what is true. There are no projects, clients, awards or numbers of the division, because it is new. History and services of Duotek Group are named as the Group's.
+- Every number names its source and links to it.
+- The labels "Concept visualisation" on the pictures are removed. One sentence in the footer and one question say that the interiors are 3D visualisations and not photographs of completed projects. Keep them until real photographs take their place.
+- The contact details are the public ones of Duotek Group.
+- The form opens the visitor's own email app with the details, addressed to `sales@duotek.ae`. The website itself sends and stores nothing. A form that sends directly needs a delivery service and a privacy notice of its own.
+
 ## Differences from Stitch
+
+This list describes the design before 29 December 2026. The texts named in it have changed since then, see above.
 
 Approved on 24 December 2026:
 
@@ -170,6 +180,12 @@ Made on 25 December 2026. The owner has confirmed the design as a whole. The new
 - The tab icon is a simple pair of oak doors, not a logo.
 - "Skip the walk through the office" is new text, shown only to keyboard users. "Open the doors" is new text on the card reader, heard only with a screen reader.
 
+## Checked on 29 December 2026
+
+After the new texts and the new movement of the services wall, in desktop Chrome on an Apple M2 with emulated phones: types, lint, build, all sections and service pages, layout from 360 x 640 to 1440 x 900, text contrast (WCAG AA), menu and links, the form, structured data, the plain versions, phone bars, and the short version. The left edge of the services wall was checked up to 3440 x 1200.
+
+The services wall used to stand almost still in front of every opening and then rushed to the next one, with speeds between 0.1 and 3.3 screens for one step of scrolling. It now follows the scrolling with 0.4 to 2 screens, see `SPEEDS` in `lib/services/path.ts`. Not tried on a real phone yet.
+
 ## Checked on 26 December 2026
 
 Checked in desktop Chrome on an Apple M2, including emulated phone and tablet sizes from 360 x 640 to 2560 x 1080: the walk in, the services wall, all sections and service pages, layout, text contrast (WCAG AA), keyboard order, menu, links, titles and structured data, fallbacks, recovery and frame rate (60 per second). The bars of phone browsers that hide while scrolling were imitated in three ways; the picture filled the screen each time.
@@ -191,9 +207,8 @@ Known fault: on a very slow or busy device, reloading the page at the services w
 
 ## Open items
 
-- The four services come from the Stitch draft and are not confirmed by the owner.
-- The enquiry form has no recipient or delivery service. There is no privacy notice yet; it is needed before the form sends anything.
-- The division name, logo and service claims are not confirmed. The card reader hints at access control, so confirm the ELV scope before release.
+- The final address (domain) and a hosting plan that allows business use. Search engines stay switched off until then, see "Search engines".
+- The owner should confirm the four services, and the phone number and email address for enquiries.
+- The tab icon should be replaced once there is a logo.
+- Photographs of real projects, as soon as there are any.
 - Arabic would need additional fonts and a right-to-left layout.
-- The tab icon and the preview picture should be replaced once the logo is approved.
-- Search indexing is switched off until release approval, see "Search engines".

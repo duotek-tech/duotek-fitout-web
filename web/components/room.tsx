@@ -121,14 +121,8 @@ export function Room() {
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 hidden size-full pinned:block" />
         <div aria-hidden="true" className="room-scrim pointer-events-none absolute inset-x-0 top-0 h-[max(100svh,560px)] pinned:hidden" />
 
-        <p
-          className={`${label} room-gutter pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-start text-on-primary md:justify-end lg:top-24`}
-        >
-          <span data-concept className="flex items-center gap-2 rounded-sm bg-primary/75 px-2.5 py-1.5">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-secondary-container" />
-            {hero.conceptLabel}
-          </span>
-        </p>
+        {/* On upright screens the doors stand between this line and the headline. */}
+        <div data-roof aria-hidden="true" className="absolute top-20 h-0 w-0 lg:top-24" />
 
         {/* Hero */}
         <div
@@ -287,7 +281,6 @@ function play(
   let unit = 1; // pixels of scrolling for one step of the walk
   let roof = 0;
   let floor = 0;
-  let beside = 0;
   const quality = Math.min(window.devicePixelRatio, 1.75);
   const follows = followTime();
   let last = performance.now();
@@ -312,16 +305,10 @@ function play(
     height = box.height;
     unit = stepLength();
     scene.resize(width * quality, height * quality);
-    // Upright screens: the doors stand between the concept label and the headline, or next
-    // to the label if that space is too low. offsetTop ignores the animation of the text.
-    const concept = room.querySelector("[data-concept]")!.getBoundingClientRect();
+    // Upright screens: the doors stand between the header and the headline. offsetTop ignores
+    // the animation of the text.
     floor = (room.querySelector<HTMLElement>(".hero-label")!.offsetTop - 18) / height;
-    roof = (concept.bottom - box.top + 10) / height;
-    beside = 0;
-    if (floor - roof < 0.22) {
-      roof = (concept.top - box.top) / height;
-      beside = concept.right / width;
-    }
+    roof = room.querySelector<HTMLElement>("[data-roof]")!.offsetTop / height;
   };
   let next: (() => void) | undefined;
   const restart = () => {
@@ -363,7 +350,7 @@ function play(
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const aspect = width / height;
-    const stand = (at: number) => standAt(at, aspect, roof, floor, beside);
+    const stand = (at: number) => standAt(at, aspect, roof, floor);
 
     if (walk) {
       // Walk at a calm, even pace. Any scroll, touch or key gives control back.

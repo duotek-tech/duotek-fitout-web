@@ -11,14 +11,15 @@ import { smooth } from "../room/timeline";
  */
 export const ARRIVE = 0.5;
 const ARRIVE_SECONDS = 1.15;
-/** When the visitor stands still: in front of the heading, then in front of openings 01 to 04. */
-const STOPS = [
-  [ARRIVE, 1.15],
-  [1.7, 2.0],
-  [2.55, 2.85],
-  [3.4, 3.7],
-  [4.25, 4.55],
-] as const;
+/** Where the heading and then openings 01 to 04 stand exactly in their place. */
+const STOPS = [0.85, 1.85, 2.7, 3.55, 4.4] as const;
+/**
+ * Speed of the wall at these places, in openings for one step of scrolling. The wall always follows
+ * the scrolling. If it stood still in front of an opening it would have to rush to the next one, and
+ * that feels as if the page holds the visitor back. Only at the heading it is slow, because the wall
+ * has just slid in there and must cover the whole screen, also a very wide one.
+ */
+const SPEEDS = [0.05, 0.65, 0.65, 0.65, 0.2] as const;
 export const LENGTH = 4.55;
 
 /** How far the wall has slid in, from 0 to 1, a moment after it stood at "before". */
@@ -30,39 +31,36 @@ export function arrive(before: number, v: number, seconds: number) {
 
 /** Position between the stops: 0 is the heading, 1 to 4 are the openings. */
 export function placeAt(v: number) {
-  const drift = 0.03; // the visitor never stands completely still
-  if (v <= STOPS[0][0]) return -drift / 2;
-  let from = 0;
-  let start = 0;
-  for (let i = 0; i < STOPS.length; i++) {
-    const [enter, leave] = STOPS[i];
-    if (v < enter) {
-      const t = Math.max(0, v - start) / (enter - start);
-      const a = from + drift / 2;
-      const b = i - drift / 2;
-      // Smooth, but it starts and ends with the small speed of the drift.
-      const slow = (drift / 0.5) * (enter - start);
-      const s = t * t * (3 - 2 * t);
-      return a + (b - a) * s + slow * t * (1 - t) * (1 - 2 * t);
-    }
-    if (v <= leave) return i + drift * ((v - enter) / (leave - enter) - 0.5);
-    from = i;
-    start = leave;
+  const end = STOPS.length - 1;
+  if (v <= STOPS[0]) return Math.max(ARRIVE - STOPS[0], v - STOPS[0]) * SPEEDS[0];
+  if (v >= STOPS[end]) {
+    // It comes to rest while the page takes over and scrolls on to the next section.
+    const spare = LENGTH - STOPS[end];
+    const past = Math.min(spare, v - STOPS[end]);
+    return end + SPEEDS[end] * past * (1 - past / (2 * spare));
   }
-  return STOPS.length - 1 + drift / 2;
+  const i = STOPS.findIndex((stop) => v < stop) - 1;
+  const length = STOPS[i + 1] - STOPS[i];
+  const t = (v - STOPS[i]) / length;
+  // A curve that starts and ends with the speeds above.
+  return (
+    i +
+    t * t * (3 - 2 * t) +
+    length * t * (1 - t) * ((1 - t) * SPEEDS[i] - t * SPEEDS[i + 1])
+  );
 }
 
 /** Text on show: even numbers are texts (0 is the heading), odd numbers the gaps after them. */
 export function textAt(v: number) {
   for (let i = 0; i < STOPS.length; i++) {
-    if (v < STOPS[i][0] - (i ? 0.2 : 0)) return i * 2 - 1;
-    if (v <= STOPS[i][1] + 0.14) return i * 2;
+    if (v < (i ? STOPS[i] - 0.4 : ARRIVE)) return i * 2 - 1;
+    if (v <= STOPS[i] + 0.36) return i * 2;
   }
   return STOPS.length * 2 - 2;
 }
 
-/** The parts in an opening start to move shortly before the visitor stops there. */
-export const isAwake = (bay: number, v: number, awake: boolean) => v > STOPS[bay + 1][0] - (awake ? 0.62 : 0.3);
+/** The parts in an opening start to move shortly before it stands in its place. */
+export const isAwake = (bay: number, v: number, awake: boolean) => v > STOPS[bay + 1] - (awake ? 0.77 : 0.45);
 
 export type Layout = {
   /** Width and height of the wall in view, in metres. */

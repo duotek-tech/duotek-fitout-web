@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { hero, services } from "@/content/home";
+import { services } from "@/content/home";
 import { watchContext } from "@/lib/room/context";
 import { isPinned, PINNED_QUERY, ROOM_ID, SERVICES_ID, followTime, smallScreen, stepLength, WALL_EVENT, wallSlide } from "@/lib/room/pinned";
 import { alongAt, arrive, isAwake, layOut, type Layout, LENGTH, placeAt, stepBack, textAt } from "@/lib/services/path";
@@ -66,21 +66,13 @@ export function Services() {
       aria-labelledby="services-title"
       className="relative z-10 border-b border-outline-variant bg-surface text-on-surface pinned:pointer-events-none pinned:-mt-[calc(var(--step)+var(--screen))] pinned:h-[calc(4.55*var(--step)+var(--screen))] pinned:border-0 pinned:bg-transparent"
     >
-      <div id="services" tabIndex={-1} className="absolute top-0 outline-none pinned:top-[calc(var(--step)+80px)]" />
+      <div id="services" tabIndex={-1} className="absolute top-0 outline-none pinned:top-[calc(0.85*var(--step)+80px)]" />
       <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-clip">
         {/* Plain stone colour, in case the visitor is here before the wall has loaded. */}
         <div data-backing aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-full translate-x-full bg-[#d8c9b3] pinned:block" />
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 hidden size-full pinned:block" />
-        <p
-          aria-hidden="true"
-          data-open={text >= 0}
-          className={`${label} room-gutter absolute inset-x-0 top-20 z-10 hidden justify-start text-on-primary transition-opacity duration-300 data-[open=false]:opacity-0 md:justify-end lg:top-24 pinned:flex`}
-        >
-          <span data-badge className="flex items-center gap-2 rounded-sm bg-primary/75 px-2.5 py-1.5">
-            <span className="size-1.5 rounded-full bg-secondary-container" />
-            {hero.conceptLabel}
-          </span>
-        </p>
+        {/* The openings stand between this line and the bottom of the screen. */}
+        <div data-roof aria-hidden="true" className="absolute top-20 h-0 w-0 lg:top-24" />
 
         <div className="room-gutter grid gap-gutter-xl py-section lg:grid-cols-12 pinned:contents">
           <div data-copy={copyState(0)} data-stand className="service-intro flex flex-col gap-gutter-sm lg:col-span-4">
@@ -136,7 +128,7 @@ function play(
   giveUp: () => void,
 ) {
   const stands = [...section.querySelectorAll<HTMLElement>("[data-stand]")];
-  const badge = section.querySelector<HTMLElement>("[data-badge]")!;
+  const line = section.querySelector<HTMLElement>("[data-roof]")!;
   const backing = section.querySelector<HTMLElement>("[data-backing]")!;
   let wall: ReturnType<typeof createWall> = null;
   let layout: Layout | undefined;
@@ -173,7 +165,7 @@ function play(
     canvas.width = Math.round(width * quality);
     canvas.height = Math.round(height * quality);
     const tall = width / height < 0.9;
-    const roof = badge.getBoundingClientRect().bottom - box.top + (tall ? 12 : 16);
+    const roof = line.offsetTop;
     section.style.setProperty("--roof", `${roof}px`);
     // Upright screens: the longest text decides how much height is left for the openings.
     const longest = Math.max(...stands.slice(1).map((stand) => stand.offsetHeight));
@@ -329,7 +321,7 @@ function play(
     if (!visible) return;
     v = passed();
     // Someone who comes from a link or from below finds the wall already in place.
-    here = v > 0.9 ? 1 : 0;
+    here = v > 0.8 ? 1 : 0;
     start();
     wake();
   });

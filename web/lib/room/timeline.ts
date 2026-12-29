@@ -108,21 +108,20 @@ const EYE = 1.6;
 /**
  * Where the visitor stands. The first view leaves space for the headline: to the left of the
  * doors on wide screens and below them on upright ones, where the doors stand between "roof"
- * and "floor" (0 to 1 down the screen). On very small ones they stand to the right of "beside".
+ * and "floor" (0 to 1 down the screen).
  */
 export function standAt(
   u: number,
   aspect: number,
   roof: number,
   floor: number,
-  beside: number,
 ): Pick<DoorFrame, "eye" | "aim" | "lens"> & { place: number } {
   const tall = aspect < TALL;
   // Height of the wall that is in view at the start, in metres.
   const height = tall ? Math.max(3.4 / aspect, 3.25 / Math.max(0.15, floor - roof)) : Math.max(4.7, 6.4 / aspect);
   const width = height * aspect;
   const ground = tall ? floor : 0.9;
-  const column = tall ? (beside ? beside + 1.22 / width : 0.5 - 0.2 / width) : Math.min(0.72, 0.98 - 1.6 / width);
+  const column = tall ? 0.5 - 0.2 / width : Math.min(0.72, 0.98 - 1.6 / width);
   const start = height / LENS;
 
   // Outside: a slow start, then steady steps towards a point a little behind the doors.

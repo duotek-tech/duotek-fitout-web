@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: { default: content.title, template: `%s | ${content.siteName}` },
-  // Unapproved concept: it stays out of search engines until release sign-off, see lib/site.ts.
+  // Hidden from search engines until it is built for its final address, see lib/site.ts.
   robots: { index: isIndexed, follow: isIndexed },
 };
 

@@ -969,14 +969,6 @@
     }
   }
 
-  .process-label {
-    @variant pinned {
-      position: absolute;
-      right: clamp(1.25rem, 3.4vw, 3.5rem);
-      top: 0.5rem;
-    }
-  }
-
   .process-item {
     @variant pinned {
       position: relative;
@@ -1083,12 +1075,6 @@
         inset: 4.5rem 0 0 auto;
         width: 66%;
         margin-inline: 0;
-      }
-    }
-
-    .process-label {
-      @variant pinned {
-        top: clamp(1.5rem, 4svh, 2.75rem);
       }
     }
   }
