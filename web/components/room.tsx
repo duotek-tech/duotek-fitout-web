@@ -118,7 +118,7 @@ export function Room() {
             className="room-poster absolute inset-x-0 top-0 h-[max(100svh,560px)] w-full object-cover pinned:h-full"
           />
         </picture>
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 hidden size-full pinned:block" />
+        <canvas ref={canvasRef} aria-hidden="true" className="room-scene absolute inset-0 hidden size-full pinned:block" />
         <div aria-hidden="true" className="room-scrim pointer-events-none absolute inset-x-0 top-0 h-[max(100svh,560px)] pinned:hidden" />
 
         {/* On upright screens the doors stand between this line and the headline. */}
@@ -383,10 +383,7 @@ function play(
     if (isHidden || !scene.isReady()) return;
     // While the wall slides in, the graphics card is there for the wall.
     if (calm && wallSlide.value > 0) return;
-    if (!started) {
-      started = now;
-      room.dataset.live = "";
-    }
+    if (!started) started = now;
 
     // The view leans towards the pointer and never stands completely still.
     const follow = 1 - Math.exp(-dt / 0.35);
@@ -448,6 +445,8 @@ function play(
       stands: now - moved > 250,
       door: entranceFrame,
     });
+    // The canvas takes over from the still picture once something is drawn on it, never while it is black.
+    if (outside || scene.shown() >= 0) room.dataset.live ??= "";
     const frame = String(Math.round(scene.shown()));
     if (room.dataset.frame !== frame) room.dataset.frame = frame;
   };

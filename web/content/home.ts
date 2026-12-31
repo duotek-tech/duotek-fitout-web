@@ -256,10 +256,13 @@ export const enquiry = {
       placeholder: "The condition of the space today, the date you want to move in, and the rooms you need.",
     },
   },
-  submit: "Continue by email",
-  /** The form hands the details to the visitor's own email app. It must not look as if it sends by itself. */
-  note: "This opens your email app. Nothing is sent or stored by this website.",
-  result: "Your email app should open with these details. Press send there to reach us. If nothing opens, write to",
+  submit: "Send enquiry",
+  sending: "Sending…",
+  note: "We use your details only to answer your enquiry.",
+  privacy: { label: "Privacy notice", href: "https://duotek.ae/privacy/" },
+  sent: "Thank you. Your enquiry has been sent to Duotek Group.",
+  failed: "Your enquiry could not be sent. Your text is still here, so please try again or",
+  failedLink: "send it by email",
   subject: "Office interiors enquiry",
   direct: { kicker: "Direct Contact", phone: "Phone", email: "Email", address: "Office", hours: "Hours" },
 } as const;

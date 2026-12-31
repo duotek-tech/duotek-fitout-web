@@ -1153,6 +1153,16 @@
       visibility: hidden;
     }
   }
+
+  /* The canvas is black until the first picture is drawn. Until then the colour of the wall shows. */
+  .room-scene {
+    opacity: 0;
+  }
+
+  [data-live] .room-scene {
+    opacity: 1;
+    transition: opacity 300ms ease-out;
+  }
 }
 
 /* The outer slabs come from the sides, the middle one from below. */

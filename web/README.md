@@ -81,7 +81,7 @@ The reception and the office are one 3D model. The page plays a true camera walk
 - **Process** stays on the screen for about two and a half screens of scrolling. The model beside the text plays by itself from one phase to the next and then stands still, forwards and backwards. Its film loads when the visitor comes near.
 - **About** slides three pictures together and lights up its text word by word. The browser does this alone, without a script. Browsers that cannot do it show the finished state.
 - **Questions** open one at a time. All answers are in the page, so search engines can read them.
-- **Enquiry** checks the name and the email address, but it sends nothing. It says so beside the button and again after the button is pressed. The owner has not chosen a recipient yet. To connect it: agree on the recipient, the fields, the consent text and how long data is kept, then add a server action that checks everything again and limits abuse.
+- **Enquiry** checks the name and the email address, then sends the enquiry, see `lib/enquiry.ts`. It says "sent" as soon as the email service or the sheet has accepted it. If neither does, the text stays in the form and a link opens it as an email to `sales@duotek.ae`. A hidden box sorts out programs that fill in every field. Tests must answer the two addresses themselves, so that no test enquiry reaches Duotek.
 - There is no gallery. The owner decided this on 25 December 2026, because the division is new and has no project pictures.
 
 ## Search engines
@@ -153,7 +153,7 @@ On 29 December 2026 the owner asked to replace the concept and placeholder texts
 - Every number names its source and links to it.
 - The labels "Concept visualisation" on the pictures are removed. One sentence in the footer and one question say that the interiors are 3D visualisations and not photographs of completed projects. Keep them until real photographs take their place.
 - The contact details are the public ones of Duotek Group.
-- The form opens the visitor's own email app with the details, addressed to `sales@duotek.ae`. The website itself sends and stores nothing. A form that sends directly needs a delivery service and a privacy notice of its own.
+- The form sends each enquiry to Duotek by email (Web3Forms) and to the enquiry sheet (Google Apps Script), the same two places as the form on duotek.ae. The privacy notice is the one of duotek.ae, which names both services.
 
 ## Differences from Stitch
 

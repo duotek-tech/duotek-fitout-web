@@ -2,6 +2,7 @@
 
 import { type SyntheticEvent, useRef, useState } from "react";
 import { contact, enquiry } from "@/content/home";
+import { sendEnquiry } from "@/lib/enquiry";
 import { Reveal } from "./reveal";
 import { Words } from "./words";
 
@@ -9,7 +10,7 @@ const label = "font-label text-label-sm uppercase";
 const { fields } = enquiry;
 type Errors = { name?: string; email?: string };
 
-/** An email to Duotek with the details, for the visitor's own email app. */
+/** An email to Duotek with the details, for the visitor's own email app. Only used if sending fails. */
 function draft(data: FormData) {
   const lines = (["name", "email", "company", "area", "notes"] as const)
     .map((name) => [fields[name].label.replace(" *", ""), String(data.get(name)).trim()])
@@ -18,30 +19,42 @@ function draft(data: FormData) {
   return `mailto:${contact.email}?subject=${encodeURIComponent(enquiry.subject)}&body=${encodeURIComponent(lines.join("\r\n\r\n"))}`;
 }
 
-/**
- * The form checks what is typed and opens the visitor's email app with the details. This website
- * sends and stores nothing, and it says so.
- */
+/** The form checks what is typed and sends it to Duotek, see lib/enquiry.ts. */
 export function Enquiry() {
   const [errors, setErrors] = useState<Errors>({});
-  const [complete, setComplete] = useState(false);
+  const [state, setState] = useState<"open" | "sending" | "sent" | "failed">("open");
+  /** The same details as an email, for when sending fails. */
+  const [email, setEmail] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
-  const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    if (state === "sending") return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const found: Errors = {};
     if (!String(data.get("name")).trim()) found.name = fields.name.error;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.get("email")).trim())) found.email = fields.email.error;
     setErrors(found);
-    setComplete(!found.name && !found.email);
     const first = found.name ? "name" : found.email ? "email" : null;
-    if (!first) Object.assign(document.createElement("a"), { href: draft(data) }).click();
-    else (event.currentTarget.elements.namedItem(first) as HTMLInputElement).focus();
+    if (first) {
+      setState("open");
+      (form.elements.namedItem(first) as HTMLInputElement).focus();
+      return;
+    }
+    setState("sending");
+    try {
+      await sendEnquiry(data);
+      form.reset();
+      setState("sent");
+    } catch {
+      setEmail(draft(data));
+      setState("failed");
+    }
   };
   const onInput = (event: SyntheticEvent<HTMLFormElement>) => {
     const { name } = event.target as HTMLInputElement;
-    setComplete(false);
+    setState((now) => (now === "sending" ? now : "open"));
     if (name in errors) setErrors((all) => ({ ...all, [name]: undefined }));
   };
 
@@ -92,20 +105,28 @@ export function Enquiry() {
             <textarea name="notes" rows={4} maxLength={1000} placeholder={fields.notes.placeholder} className="field resize-y" />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-gutter-md sm:col-span-2">
-            <p className="text-body-sm text-on-surface-variant">{enquiry.note}</p>
-            <button type="submit" className="button-fill button-dark cursor-pointer">
-              {enquiry.submit}
+            <p className="text-body-sm text-on-surface-variant">
+              {enquiry.note}{" "}
+              <a href={enquiry.privacy.href} className="underline underline-offset-4">
+                {enquiry.privacy.label}
+              </a>
+            </p>
+            {/* Real visitors never see this box. Programs that fill in every field are sorted out by it. */}
+            <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" className="hidden" />
+            <button type="submit" aria-disabled={state === "sending"} className="button-fill button-dark cursor-pointer aria-disabled:cursor-default">
+              {state === "sending" ? enquiry.sending : enquiry.submit}
             </button>
           </div>
-          <p role="status" data-shown={complete} className="enquiry-result text-body-md sm:col-span-2">
-            {complete && (
-              <>
-                {enquiry.result}{" "}
-                <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
-                  {contact.email}
+          <p role="status" data-shown={state === "sent" || state === "failed"} className="enquiry-result text-body-md sm:col-span-2">
+            {state === "sent" && enquiry.sent}
+            {state === "failed" && (
+              <span>
+                {enquiry.failed}{" "}
+                <a href={email} className="underline underline-offset-4">
+                  {enquiry.failedLink}
                 </a>
                 .
-              </>
+              </span>
             )}
           </p>
         </form>
