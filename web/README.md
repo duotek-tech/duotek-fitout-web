@@ -96,9 +96,11 @@ SITE_URL=https://the-final-address SITE_INDEXING=on npm run build
 
 `SITE_URL` adds the canonical addresses. `SITE_INDEXING=on` removes "noindex" and fills `/sitemap.xml`. Never set it for a test address. After the release, the owner can add the website to Google Search Console and Bing Webmaster Tools and submit the sitemap there. Being indexed does not promise a position in the results.
 
-The structured data (`lib/site.ts`) names the division, its services, the questions with their answers, and the public address and phone number of Duotek Group from https://duotek.ae/contact/. Use exactly the same ones in a Google Business Profile. It has no rating, price or project, because there is none. `/llms.txt` is a plain summary for AI assistants and is made from the same texts.
+The names and texts of the four services come from the owner. Ask the owner before you change what they offer.
 
-The text about approvals, with the fee and the time for a permit, was checked on 29 December 2026 against the page of the [Dubai Development Authority](https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit). The average cost comes from the [2026 guide of Turner & Townsend](https://reports.turnerandtownsend.com/office-fit-out-cost-guide-2026/dubai-and-abu-dhabi). Check both again before the release and once a year.
+The structured data (`lib/site.ts`) names Duotek Interiors, its services, the questions with their answers, and the public address and phone number of Duotek Group from https://duotek.ae/contact/. Use exactly the same ones in a Google Business Profile. It has no rating, price or project, because there is none. `/llms.txt` is a plain summary for AI assistants and is made from the same texts.
+
+The average cost comes from the [2026 guide of Turner & Townsend](https://reports.turnerandtownsend.com/office-fit-out-cost-guide-2026/dubai-and-abu-dhabi). Check it again before the release and once a year.
 
 ## What is shown
 

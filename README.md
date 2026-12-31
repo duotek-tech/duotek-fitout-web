@@ -1,6 +1,6 @@
 # duotek-fitout-web
 
-Website for the proposed Duotek interior fit-out division. Draft, not approved for release.
+Website of Duotek Interiors, office interiors by Duotek Group.
 
 - `web/`: the website. Setup and details are in [web/README.md](web/README.md).
 - `assets/concepts/`: how the pictures and scenes were made, and the scripts to make them again.

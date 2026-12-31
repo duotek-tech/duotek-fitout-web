@@ -1,5 +1,5 @@
 // The page of each service. The text explains the work in general terms and makes no claims about
-// past projects. The facts about approvals were checked on 29 December 2026 against the linked sources.
+// past projects.
 
 type Link = { label: string; href: string };
 
@@ -30,32 +30,32 @@ export const servicePages = {
 
 export const services: Service[] = [
   {
-    slug: "shell-and-core-strip-out",
-    metaTitle: "Office Strip-Out and Shell & Core in Dubai",
+    slug: "site-survey-preparation",
+    metaTitle: "Office Site Survey and Preparation in Dubai",
     metaDescription:
-      "What happens before an office fit-out: condition survey, strip-out, laser floor-levelling and slab preparation for offices in Dubai and across the UAE.",
-    lead: "Before new walls and services go in, the space has to be measured, cleared and level. This scope takes an office from its present condition to a clean shell that is ready for MEP first-fix.",
+      "Before a new office interior: a measured survey, laser level check, condition record and room plan for offices in Dubai and across the UAE.",
+    lead: "Good interiors start with good measurements. We record the space as it is and what your team needs, so that the layout, the materials and the budget rest on facts.",
     covers: [
-      { title: "Condition survey", text: "A record of the slab, columns, façade line, risers and existing services, compared with the landlord's drawings." },
-      { title: "Strip-out and demolition", text: "Old partitions, ceilings, floor finishes and unused cabling come out, and the waste leaves under the building's rules." },
-      { title: "Safe isolation", text: "Power, water and fire systems are isolated together with building management before anything is removed." },
-      { title: "Laser floor-levelling", text: "Levels are checked by laser and low areas are filled, so that doors, glass partitions and raised floors sit true." },
-      { title: "Slab preparation", text: "Grinding, priming and moisture checks, then partition lines and floor boxes are marked on the slab." },
+      { title: "Measured survey", text: "Walls, columns, windows and ceiling heights are measured and compared with the landlord's drawings." },
+      { title: "Laser level check", text: "The floor is checked by laser, because glass and tall doors show every millimetre." },
+      { title: "Condition record", text: "Photos and notes of the surfaces, sockets, data points and lights that are there today." },
+      { title: "Room list", text: "People, teams, meetings and storage become a list of rooms with sizes and priorities." },
+      { title: "Layout on site", text: "The main lines of the new layout can be marked on the floor, so that you can walk through it before you decide." },
     ],
     prepare: [
-      "The lease plan and the landlord's fit-out guide",
-      "As-built drawings of the building services, if you have them",
+      "The lease plan and the building's guide for tenants",
+      "Drawings of the space, if you have them",
       "Photos of the space as it is today",
-      "The hours when noisy work and deliveries are allowed",
+      "The number of people now, and in two or three years",
     ],
     questions: [
       {
-        question: "Does every office need a strip-out?",
-        answer: "No. A new shell-and-core unit may only need a survey, levelling and slab preparation. An office that was used before often needs its old partitions, ceilings and services removed first.",
+        question: "Why is a survey needed if we have drawings?",
+        answer: "Drawings often show the plan, not the result. A few centimetres decide whether a glass wall, a cabinet or a desk row fits. Measuring first is simpler than changing an order later.",
       },
       {
-        question: "Why does floor-levelling matter so much?",
-        answer: "Glass partitions and tall doors show every millimetre. If the slab is uneven, gaps appear under doors, and sound passes through them. Correcting the floor first is simpler than adjusting everything above it.",
+        question: "Why does a level floor matter so much?",
+        answer: "Glass walls and tall doors show every millimetre. If the floor is uneven, gaps appear under doors, and sound passes through them. It is better to know this before the materials are chosen.",
       },
       {
         question: "What is reinstatement?",
@@ -65,59 +65,59 @@ export const services: Service[] = [
     phase: 0,
   },
   {
-    slug: "mep-building-services",
-    metaTitle: "Office MEP and Air-Conditioning in Dubai",
+    slug: "office-systems-technology",
+    metaTitle: "Office Networks and Access Control in Dubai",
     metaDescription:
-      "Office MEP in Dubai and across the UAE: chilled-water air-conditioning, fresh air, power, fire safety, structured cabling and lighting control in one plan.",
-    lead: "Air, power, data, water and fire safety decide how an office feels and whether it can open. This scope plans them together, so that ducts, trays and lights share one ceiling without clashes.",
+      "Office technology in Dubai and across the UAE: structured cabling, networks, telephony, CCTV, access control and smart control, planned with the interior.",
+    lead: "Technology works best when nobody notices it. Networks, cabling, telephony, CCTV and access control are planned together with the ceiling, the light and the desks, so that everything has its place.",
     covers: [
-      { title: "Chilled-water HVAC", text: "Fan coil units, ducts and pipes connected to the building's chilled water, with separate zones for open areas, cabins and meeting rooms." },
-      { title: "Fresh-air distribution", text: "Supply and extract air sized for the number of people in each room, not only for its area." },
-      { title: "Fire life safety", text: "Sprinklers, detectors, emergency lights and exit signs placed to suit the new layout, and submitted for approval." },
       { title: "Structured cabling", text: "Data points, cable trays and rack space planned with the desks, screens and wireless access points." },
-      { title: "Lighting control", text: "Switching, sensors and scenes for desks, meetings and presentations." },
-      { title: "Testing", text: "Electrical tests, air and water balancing, and the records needed for handover." },
+      { title: "Networks and racks", text: "Switches, Wi-Fi and network racks, laid out so that they stay easy to maintain." },
+      { title: "Telephony", text: "IP telephony for desks, meeting rooms and the reception." },
+      { title: "CCTV and access control", text: "Cameras, card readers and door hardware that suit the design instead of disturbing it." },
+      { title: "Light and smart control", text: "Switches, sensors and scenes for desks, meetings and presentations." },
+      { title: "One ceiling plan", text: "Lights, grilles, cameras and access points share one drawing, so that they do not get in each other's way." },
     ],
     prepare: [
       "Headcount today, and what you expect in two or three years",
-      "The building's cooling and electrical limits for your unit",
+      "The phones, screens and servers that you want to keep",
+      "The doors that need a card reader",
       "Rooms that run day and night, such as a server room",
-      "Equipment that gives off heat, such as large screens and printers",
     ],
     questions: [
       {
-        question: "What does MEP first-fix mean?",
-        answer: "MEP stands for mechanical, electrical and plumbing. First-fix is the part that later disappears behind walls and ceilings: ducts, pipes, trays and conduits. Second-fix follows when the surfaces are finished: grilles, sockets, switches and lights.",
-      },
-      {
-        question: "Can we keep the existing air-conditioning?",
-        answer: "Sometimes. If the units have enough capacity and the new layout is close to the old one, some ducts and grilles may only need to move. A survey should answer this before the design is fixed.",
-      },
-      {
-        question: "Who takes care of CCTV, access control and telephony?",
-        answer: "Duotek Group. These are ELV (extra-low voltage) systems, and the Group plans and installs them in Dubai and across the UAE. Planned together with the fit-out, their cables are in place before walls and ceilings close.",
+        question: "Who installs the networks, CCTV and access control?",
+        answer: "Duotek Group. These are ELV (extra-low voltage) systems, and the Group plans and installs them in Dubai and across the UAE. Planned together with the interior, their cables are in place before walls and ceilings close.",
         link: { label: "ELV systems of Duotek Group", href: "https://duotek.ae/elv-services/" },
+      },
+      {
+        question: "When should the technology be planned?",
+        answer: "Together with the layout. Desks, screens and doors decide where data and power are needed. Later changes often mean opening a finished ceiling or wall.",
+      },
+      {
+        question: "Can we keep our existing equipment?",
+        answer: "Often yes. A short check shows what still suits the new layout, what should move, and what is better replaced.",
       },
     ],
     phase: 2,
   },
   {
-    slug: "partitions-architectural-finishes",
-    metaTitle: "Office Partitions and Joinery in Dubai",
+    slug: "interior-finishes-materials",
+    metaTitle: "Office Finishes, Glass and Joinery in Dubai",
     metaDescription:
-      "Acoustic glass partitions, stone, oak joinery and acoustic ceilings for offices in Dubai and the UAE: what to decide, and what makes a meeting room quiet.",
-    lead: "Walls, glass, stone and timber give an office its character and its quiet. This scope brings partitions, cladding, joinery and ceilings into one set of details.",
+      "Acoustic glass, stone, oak joinery and acoustic ceilings for offices in Dubai and the UAE: what to decide, and what makes a meeting room quiet.",
+    lead: "Glass, stone and timber give an office its character and its quiet. We bring materials, joinery and ceilings into one set of details.",
     covers: [
-      { title: "Double-glazed acoustic partitions", text: "Two panes with an air gap in slim frames, with doors and seals chosen as part of the same system." },
-      { title: "Honed limestone cladding", text: "Matt stone panels for reception desks and feature walls, set out so that the joints line up." },
-      { title: "Rift-cut oak millwork", text: "Wall panels, shelves and cabinets with a straight, calm grain, made in a workshop while work on site goes on." },
-      { title: "Acoustic ceilings", text: "Ceilings that absorb sound over desks and meeting tables, coordinated with lights, grilles and sprinklers." },
+      { title: "Double-glazed acoustic glass", text: "Two panes with an air gap in slim frames, with doors and seals chosen as part of the same system." },
+      { title: "Honed limestone", text: "Matt stone for reception desks and feature walls, set out so that the joints line up." },
+      { title: "Rift-cut oak joinery", text: "Wall panels, shelves and cabinets with a straight, calm grain, made to measure in a workshop." },
+      { title: "Acoustic ceilings", text: "Ceilings that absorb sound over desks and meeting tables, coordinated with lights and grilles." },
       { title: "Samples before orders", text: "Stone, timber, fabric and glass are approved as real samples, in the light of the actual space." },
     ],
     prepare: [
       "The rooms where conversations must stay private",
       "Brand guidelines or pictures of spaces you like",
-      "The landlord's rules for shopfronts, corridors and fire-rated walls",
+      "The building's rules for shopfronts and corridors",
       "Who signs off the samples",
     ],
     questions: [
@@ -137,49 +137,38 @@ export const services: Service[] = [
     phase: 1,
   },
   {
-    slug: "authority-approvals-handover",
-    metaTitle: "Office Fit-Out Approvals in Dubai, UAE",
+    slug: "coordination-handover",
+    metaTitle: "Office Coordination and Handover in Dubai",
     metaDescription:
-      "Landlord NOC, authority permits, Civil Defence, testing, snagging and O&M handover: how approvals for an office fit-out work in Dubai and the other emirates.",
-    lead: "An office can look finished and still not be ready to open. This scope follows the paperwork and the tests, from the first landlord submission to the last handover file.",
+      "One schedule, one contact, a final check and a clear handover file: how a new office interior in Dubai and the UAE comes to a good end.",
+    lead: "An office is finished when your team can work in it. We keep the dates, the decisions and the people together, up to the last check and the handover file.",
     covers: [
-      { title: "Landlord NOC coordination", text: "Drawings, method statements and contractor documents are prepared for building management, whose consent comes first." },
-      { title: "Authority sign-off", text: "Drawings go to the authority that is responsible for the building, with Civil Defence involved where fire and life-safety systems change." },
-      { title: "Air-balancing and tests", text: "Airflow, power, lighting and life-safety systems are tested and recorded." },
-      { title: "Snagging", text: "A list of open points is walked, corrected and checked again before you move in." },
-      { title: "O&M handover", text: "Operation and maintenance manuals, as-built drawings and warranties are handed over in one file." },
+      { title: "One schedule", text: "Decisions, orders, deliveries and the technology follow one plan, with one contact for your questions." },
+      { title: "Building management", text: "Access hours, deliveries and the rules of the building are clarified early, so that they do not cause delays." },
+      { title: "Room-by-room check", text: "Doors, glass, joinery, lights and data points are checked in every room before the handover." },
+      { title: "Open points", text: "What is not right yet goes on a list, is corrected and is checked again." },
+      { title: "Handover file", text: "Drawings, material names, care instructions and warranties are handed over in one file." },
     ],
     prepare: [
-      "The signed lease or tenancy contract",
-      "Your trade licence",
-      "The landlord's fit-out guide and its forms",
-      "The date when you want to open",
+      "The date when you want to move in",
+      "The contact of your building management",
+      "Who decides in your company, and who stands in",
+      "The furniture and equipment that you bring with you",
     ],
     questions: [
       {
-        question: "What is a landlord NOC?",
-        answer: "A no-objection certificate: written consent from the building's owner or management. Without it, the authority application usually cannot go ahead.",
+        question: "What often delays a new office?",
+        answer: "Late decisions about made-to-order items such as glass, stone and joinery. When samples are signed off early, the rest of the schedule becomes much calmer.",
       },
       {
-        question: "Which authority approves an office fit-out in Dubai?",
-        answer: "It depends on where the building stands. Many mainland buildings come under Dubai Municipality, and several free zones and ports have bodies of their own. In the areas of the Dubai Development Authority, the contractor applies for the fit-out permit with a NOC from the building's owner and approved drawings. Building management can tell you which authority applies.",
-        link: { label: "Fit-out permit of the Dubai Development Authority", href: "https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit" },
+        question: "What should a handover file contain?",
+        answer: "The final drawings, a list of materials with their colours and suppliers, care instructions, warranties, and the documents of the installed technology. It saves time with every later repair or change.",
       },
       {
-        question: "How long does a fit-out permit take, and what does it cost?",
-        answer: "It depends on the authority. The Dubai Development Authority, for example, states two working days for a fit-out permit, a fee of AED 0.90 per square foot (at least AED 200, at most AED 10,000) and a validity of six months. The landlord's NOC and the approved drawings must be ready before that.",
-        link: { label: "Fees and documents of the Dubai Development Authority", href: "https://dda.gov.ae/en/planning-development/construction/permits-nocs/fit-out-permit" },
-      },
-      {
-        question: "Is Civil Defence always involved?",
-        answer: "Not in every small change. It matters when the work touches fire and life safety, such as sprinklers, alarms or exits. In areas of the Dubai Development Authority, the completion certificate of Dubai Civil Defence is required before the fit-out completion certificate.",
-      },
-      {
-        question: "What about Abu Dhabi, Sharjah and the other emirates?",
-        answer: "Each emirate has its own municipality and its own steps, and free zones may add theirs. The principle stays the same: the landlord's consent first, then the authority, then inspection and completion.",
+        question: "Can our team move in step by step?",
+        answer: "Often yes, if the rooms can be separated and the building allows it. It should be planned from the start, because it changes the order of the work.",
       },
     ],
-    remark: "Rules change. Please check the current requirements with building management and the authority before you apply. Last checked on 29 December 2026.",
     phase: 3,
   },
 ];

@@ -48,7 +48,7 @@ const group = {
   foundingDate: "2015",
 };
 const division = {
-  "@type": "HomeAndConstructionBusiness",
+  "@type": "LocalBusiness",
   "@id": absolute("/#organization"),
   name: metadata.siteName,
   url: absolute("/"),
@@ -61,7 +61,7 @@ const division = {
   hasMap: contact.map,
   openingHours: ["Mo-Fr 08:30-17:30", "Sa 08:30-13:00"],
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
-  knowsAbout: ["Office fit-out", ...(isComplete ? services.items.map((item) => item.title) : []), "ELV systems", "Structured cabling", "Access control"],
+  knowsAbout: ["Office interiors", ...(isComplete ? services.items.map((item) => item.title) : []), "ELV systems", "Structured cabling", "Access control"],
 };
 
 const faq = (items: readonly { question: string; answer: string }[]) => ({

@@ -3,12 +3,12 @@ import type { CSSProperties } from "react";
 import { about } from "@/content/home";
 import acoustic from "@/public/about/acoustic.webp";
 import joinery from "@/public/about/joinery.webp";
-import mep from "@/public/about/mep.webp";
+import systems from "@/public/about/systems.webp";
 import { Icon } from "./icons";
 import { Reveal } from "./reveal";
 import { Words } from "./words";
 
-const pictures = [mep, acoustic, joinery];
+const pictures = [systems, acoustic, joinery];
 const label = "font-label text-label-sm uppercase";
 
 export function About() {
