@@ -108,6 +108,15 @@ Everything. A short version that ends in the senior office, without services, en
 NEXT_PUBLIC_PARTS=tour npm run build
 ```
 
+## Password before the release
+
+`proxy.ts` puts a password page in front of every page and file. Set these where the website is hosted, never in the repository:
+
+- `SITE_PASSWORD`: the password. Without it the website stays closed and shows "not open yet".
+- `SITE_ACCESS=open`: takes the password page away. Only after the owner has approved the release.
+
+`next dev` and Vercel, which has its own login, show the website directly. To look at a production build on your own computer, use `SITE_ACCESS=open npm run start`.
+
 ## Preview on Vercel
 
 A closed preview, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.
