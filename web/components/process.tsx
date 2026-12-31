@@ -76,7 +76,7 @@ export function Process() {
           </div>
         </div>
 
-        <ol role="list" className="process-list mt-gutter-xl flex flex-col gap-gutter-xl pinned:mt-0 pinned:gap-0">
+        <ol role="list" className="process-list mt-gutter-xl grid gap-gutter-xl md:grid-cols-2 xl:grid-cols-4 xl:gap-gutter-lg pinned:mt-0 pinned:flex pinned:flex-col pinned:gap-0">
           {process.phases.map((item, index) => (
             <li
               key={item.kicker}
@@ -87,12 +87,12 @@ export function Process() {
               <Image
                 src={stills[index]}
                 alt={item.alt}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
                 quality={85}
-                className="mb-gutter-md h-auto w-full max-w-2xl pinned:hidden"
+                className="mb-gutter-md h-auto w-full pinned:hidden"
               />
               <span aria-hidden="true" className="process-line hidden pinned:block" />
-              <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:gap-gutter-lg">
+              <div className="flex flex-col gap-1 border-t border-on-surface pt-3 pinned:border-0 pinned:pt-0 pinned:md:flex-row pinned:md:items-baseline pinned:md:gap-gutter-lg">
                 <p className={`${label} shrink-0 text-secondary`}>{item.kicker}</p>
                 <div>
                   <h3 className="process-title font-display text-title-lg">{item.title}</h3>

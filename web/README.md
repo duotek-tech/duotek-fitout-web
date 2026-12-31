@@ -42,12 +42,12 @@ No environment variables are needed for development. Two settings matter only fo
 - `lib/room/renderer.ts`: puts the entrance and the walk through the office together with WebGL2. It uses no 3D or animation library.
 - `lib/tour/film.ts`: shows any picture of the walk at once, forwards or backwards, with the browser's own video decoder (WebCodecs).
 - `lib/room/pace.ts`, `steps.ts`, `programs.ts` and `context.ts`: keep the movement smooth on slow devices, see "Slow or old devices".
-- `public/tour/`: the walk through the reception and the 3D office, for wide and upright screens, and still pictures of the five rooms. See `../assets/concepts/office-tour-v1/README.md`.
+- `public/tour/`: the walk through the reception and the 3D office, for wide and upright screens, and still pictures of the five rooms (`tall/` for upright screens, taken from the walk). See `../assets/concepts/office-tour-v1/README.md`.
 - `public/model/`: the film of the model and a still picture of each phase, from the same 3D office.
 - `public/about/`: three close pictures of the 3D office, and the stone wall behind the enquiry form.
 - `public/preview.jpg`: the picture that shared links show.
 - `lib/room/pinned.ts`: when the live scene may run. Keep it in step with the `pinned` variant in `globals.css`.
-- `public/room/`: the light and still pictures of the entrance.
+- `public/room/`: the light and still pictures of the entrance, and the two doors for the plain page.
 
 The design reference is `../stitch_duotek_interior_fit_out_ui/`. The earlier draft in `../site/` is preserved and not used here.
 
@@ -74,7 +74,7 @@ The reception and the office are one 3D model. The page plays a true camera walk
 2. Scrolling moves the visitor along the wall: first the heading, then four openings, one for each service. The texts are fixed to the wall.
 3. Something moves in each opening when the visitor arrives: a laser level settles, pipes and ducts grow in, oak fins turn, and a door opens onto the finished office.
 4. The wall is prepared in the background after the entrance has started. On a slow connection the texts appear on plain stone colour first.
-5. The plain page shows the Stitch list instead: a heading and four rows.
+5. The plain page shows the four openings as still pictures, side by side in the same stone wall.
 
 ## The rest of the home page
 
@@ -143,7 +143,7 @@ The movement must be smooth on every device, without a loss of picture quality o
 
 A film needs a new file name whenever its content changes, because browsers keep the old one.
 
-Some visitors get a plain page with the same pictures and text instead: reduced motion, windows under 440px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
+Some visitors get a plain page that looks like the walk but needs no 3D: the doors slide open by CSS, the five rooms slide over each other, and the services stand in the stone wall. Its styles come first in `app/globals.css`; the `pinned` variant resets them for the walk. Who gets it: reduced motion, windows under 440px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
 
 ## Texts and pictures
 
@@ -181,7 +181,7 @@ Made on 25 December 2026. The owner has confirmed the design as a whole. The new
 - The hero shows the entrance instead of the finished office.
 - The hero text and the first word in the menu described the first design, so the owner asked for new ones. "One architectural room, evolved from bare concrete shell…" is now "Walk through one finished office…", and "Transformation" is now "Office Tour". The address of that part is `#office-tour`.
 - The four build states are replaced by rooms: Reception, Office hall, Cabins, Meeting room and Senior office. The room names are the owner's. The descriptions of Reception, Cabins and Meeting room come from the Stitch gallery, the one of Senior office from its finished stage. The one of Office hall is new.
-- "Five rooms of one office." is new text. It is visible only on the plain page; screen readers get it everywhere.
+- "Five rooms of one office." is new text for screen readers. It is not visible.
 - Headlines use the same font but are much larger. Buttons, header and mobile menu are restyled.
 - Stitch's designer notes, file names, display-mode switch, finish options, stage labels and duplicate thumbnails are left out.
 - In the moving version of Services, the service titles are much larger. Wording and fonts are the Stitch ones.

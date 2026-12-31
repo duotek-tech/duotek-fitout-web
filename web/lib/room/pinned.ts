@@ -34,13 +34,12 @@ export const isWallHere = () => {
 /**
  * What the header stands on. "outside": a light stone wall, in front of the doors or at the
  * services. "doorway": the visitor walks through the office, so the header steps aside.
- * "inside": the dark picture at the top of the plain page. "page": a light page that scrolls
- * under the header, so the header needs a background there.
+ * "page": a light page that scrolls under the header, so the header needs a background there.
  */
-export function doorPlace(): "outside" | "doorway" | "inside" | "page" {
+export function doorPlace(): "outside" | "doorway" | "page" {
   const room = document.getElementById(ROOM_ID);
   if (!room) return "page";
-  if (!isPinned(room)) return "inside";
+  if (!isPinned(room)) return "page";
   const wall = document.getElementById(SERVICES_ID);
   if (wall && isPinned(wall) && wall.getBoundingClientRect().bottom < window.innerHeight - 1) return "page";
   const screens = -room.getBoundingClientRect().top / stepLength();

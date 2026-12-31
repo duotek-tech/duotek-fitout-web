@@ -29,10 +29,17 @@ import hallPicture from "@/public/tour/01-hall.webp";
 import cabinPicture from "@/public/tour/02-cabins.webp";
 import meetingPicture from "@/public/tour/03-meeting.webp";
 import seniorPicture from "@/public/tour/04-senior.webp";
+import receptionTall from "@/public/tour/tall/00-reception.webp";
+import hallTall from "@/public/tour/tall/01-hall.webp";
+import cabinTall from "@/public/tour/tall/02-cabins.webp";
+import meetingTall from "@/public/tour/tall/03-meeting.webp";
+import seniorTall from "@/public/tour/tall/04-senior.webp";
 import { Icon } from "./icons";
 import { Words } from "./words";
 
 const pictures = [receptionPicture, hallPicture, cabinPicture, meetingPicture, seniorPicture];
+/** The same rooms for upright screens. */
+const tallPictures = [receptionTall, hallTall, cabinTall, meetingTall, seniorTall];
 /** Files in public/tour. A new film needs a new name, because browsers keep the old one. */
 const FILMS = { wide: "/tour/walk-wide-6.bin", tall: "/tour/walk-tall-6.bin" };
 /** The card is read, the doors slide, and the visitor walks in. */
@@ -104,74 +111,80 @@ export function Room() {
       {/* As tall as the small screen and as one step of the walk, see lib/room/pinned.ts. */}
       <div id="hero" className="pointer-events-none absolute top-0 h-svh w-0" />
       <div id="walk-step" className="pointer-events-none absolute top-0 h-(--step) w-0" />
-      <div id="office-tour" className="absolute top-[max(100svh,560px)] pinned:top-[calc(1.32*var(--step)+80px)]" />
+      <div id="office-tour" className="absolute top-[100svh] pinned:top-[calc(1.32*var(--step)+80px)]" />
 
       <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-hidden">
-        <picture>
-          <source media={`${PINNED_QUERY} and (max-aspect-ratio: 9/10)`} srcSet={entranceTall.src} />
-          <source media={PINNED_QUERY} srcSet={entrance.src} />
-          {/* The scene swaps this still for the live canvas, which next/image cannot express. */}
-          <img
-            src={receptionPicture.src}
-            alt={hero.imageAlt}
-            fetchPriority="high"
-            className="room-poster absolute inset-x-0 top-0 h-[max(100svh,560px)] w-full object-cover pinned:h-full"
-          />
-        </picture>
-        <canvas ref={canvasRef} aria-hidden="true" className="room-scene absolute inset-0 hidden size-full pinned:block" />
-        <div aria-hidden="true" className="room-scrim pointer-events-none absolute inset-x-0 top-0 h-[max(100svh,560px)] pinned:hidden" />
+        {/* On the plain page this is the first screen: the stone wall, and the doors that open to the reception. */}
+        <div className="hero-wall pinned:contents">
+          <picture>
+            <source media={`${PINNED_QUERY} and (max-aspect-ratio: 9/10)`} srcSet={entranceTall.src} />
+            <source media={PINNED_QUERY} srcSet={entrance.src} />
+            {/* The scene swaps this still for the live canvas, which next/image cannot express. */}
+            <img
+              src={receptionPicture.src}
+              alt={hero.imageAlt}
+              fetchPriority="high"
+              className="room-poster absolute object-cover"
+            />
+          </picture>
+          <canvas ref={canvasRef} aria-hidden="true" className="room-scene absolute inset-0 hidden size-full pinned:block" />
+          <div aria-hidden="true" className="doorway pointer-events-none absolute overflow-clip pinned:hidden">
+            <span />
+            <span />
+          </div>
 
-        {/* On upright screens the doors stand between this line and the headline. */}
-        <div data-roof aria-hidden="true" className="absolute top-20 h-0 w-0 lg:top-24" />
+          {/* On upright screens the doors stand between this line and the headline. */}
+          <div data-roof aria-hidden="true" className="absolute top-20 h-0 w-0 lg:top-24" />
 
-        {/* Hero */}
-        <div
-          data-copy={copyState(0, phase)}
-          className="hero-copy room-gutter relative z-10 flex min-h-[max(100svh,560px)] flex-col justify-end pt-32 pb-8 text-on-primary lg:pb-10 pinned:pointer-events-none pinned:absolute pinned:inset-x-0 pinned:top-0 pinned:h-svh pinned:min-h-0"
-        >
-          <p className={`${label} hero-label rise mb-5 text-secondary-container lg:mb-7`}>{hero.divisionLabel}</p>
-          <h1 className="type-hero max-w-[9.6em] font-display font-semibold">
-            <Words text={hero.title} />
-          </h1>
-          <div className="hero-row mt-7 flex flex-col gap-6 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
-            <p className="hero-intro rise max-w-[54ch] text-body-md text-pretty text-on-primary/85 lg:text-body-lg" style={order(4)}>
-              {hero.intro}
-            </p>
-            <div className="rise pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-3" style={order(8)}>
-              {isComplete && (
-                <a href={hero.enquiryCta.href} className="button-fill">
-                  {hero.enquiryCta.label}
-                  <Icon name="arrowForward" className="text-title-md" />
+          {/* Hero */}
+          <div
+            data-copy={copyState(0, phase)}
+            className="hero-copy room-gutter relative z-10 flex min-h-svh flex-col justify-end pb-8 lg:pb-10 pinned:pointer-events-none pinned:absolute pinned:inset-x-0 pinned:top-0 pinned:h-svh pinned:min-h-0"
+          >
+            <p className={`${label} hero-label rise mb-5 lg:mb-7`}>{hero.divisionLabel}</p>
+            <h1 className="type-hero max-w-[9.6em] font-display font-semibold">
+              <Words text={hero.title} />
+            </h1>
+            <div className="hero-row mt-7 flex flex-col gap-6 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
+              <p className="hero-intro rise max-w-[54ch] text-body-md text-pretty lg:text-body-lg" style={order(4)}>
+                {hero.intro}
+              </p>
+              <div className="rise pointer-events-auto flex flex-wrap items-center gap-x-7 gap-y-3" style={order(8)}>
+                {isComplete && (
+                  <a href={hero.enquiryCta.href} className="button-fill">
+                    {hero.enquiryCta.label}
+                    <Icon name="arrowForward" className="text-title-md" />
+                  </a>
+                )}
+                <a
+                  href={hero.sequenceCta.href}
+                  onClick={(event) => {
+                    if (!walkIn.current || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                    event.preventDefault();
+                    walkIn.current();
+                  }}
+                  className={isComplete ? "button-line" : "button-fill"}
+                >
+                  {hero.sequenceCta.label}
+                  <Icon name="arrowForward" className="rotate-90 text-title-md" />
                 </a>
-              )}
-              <a
-                href={hero.sequenceCta.href}
-                onClick={(event) => {
-                  if (!walkIn.current || event.metaKey || event.ctrlKey || event.shiftKey) return;
-                  event.preventDefault();
-                  walkIn.current();
-                }}
-                className={isComplete ? "button-line" : "button-fill"}
-              >
-                {hero.sequenceCta.label}
-                <Icon name="arrowForward" className="rotate-90 text-title-md" />
-              </a>
+              </div>
             </div>
           </div>
+
+          {/* The card reader beside the doors. Scrolling opens them as well. */}
+          <button
+            type="button"
+            data-reader
+            aria-label={hero.doorLabel}
+            onClick={() => walkIn.current?.()}
+            className="reader absolute top-0 left-0 z-20 hidden cursor-pointer pinned:block"
+          >
+            <span aria-hidden="true" />
+          </button>
         </div>
 
-        {/* The card reader beside the doors. Scrolling opens them as well. */}
-        <button
-          type="button"
-          data-reader
-          aria-label={hero.doorLabel}
-          onClick={() => walkIn.current?.()}
-          className="reader absolute top-0 left-0 z-20 hidden cursor-pointer pinned:block"
-        >
-          <span aria-hidden="true" />
-        </button>
-
-        <h2 id="room-title" className="room-gutter type-stage relative z-10 pt-section font-display font-semibold pinned:sr-only">
+        <h2 id="room-title" className="sr-only">
           {tour.title}
         </h2>
         {isComplete && (
@@ -184,16 +197,17 @@ export function Room() {
         )}
 
         {/* Each room has a small sign, like the plate beside a door. */}
-        <ol role="list" className="room-gutter grid gap-gutter-xl py-section md:grid-cols-2 pinned:contents">
+        <ol role="list" className="pinned:contents">
           {tour.rooms.map((room, index) => (
-            <li key={room.name} data-copy={copyState(index + 1, phase)} className={index === 0 ? "sign md:col-span-2" : "sign"}>
+            <li key={room.name} data-copy={copyState(index + 1, phase)} className="sign">
               <Image
                 src={pictures[index]}
                 alt={room.alt}
-                sizes={index === 0 ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+                sizes="100vw"
                 quality={85}
-                className="mb-gutter-md h-auto w-full pinned:hidden"
+                className="sign-picture sign-picture-wide pinned:hidden"
               />
+              <Image src={tallPictures[index]} alt={room.alt} sizes="100vw" quality={85} className="sign-picture sign-picture-tall pinned:hidden" />
               <div className="sign-plate" data-unfolded={unfolded === index}>
                 <p className={`${label} sign-number text-secondary`}>{room.number}</p>
                 <div>

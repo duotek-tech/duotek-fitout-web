@@ -35,8 +35,8 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const place = useSyncExternalStore(subscribe, doorPlace, () => (home ? "outside" : "page"));
   const [called, setCalled] = useState({ scroll: false, pointer: false, keyboard: false });
   const wanted = called.scroll || called.pointer || called.keyboard;
-  const light = (solid || place !== "inside") && !open;
-  const filled = light && (place === "inside" || (place === "page" && solid) || (place === "doorway" && wanted));
+  const light = !open;
+  const filled = light && ((place === "page" && solid) || (place === "doorway" && wanted));
 
   useEffect(() => {
     let last = window.scrollY;

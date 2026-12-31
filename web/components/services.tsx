@@ -68,7 +68,7 @@ export function Services() {
       id={SERVICES_ID}
       ref={sectionRef}
       aria-labelledby="services-title"
-      className="relative z-10 border-b border-outline-variant bg-surface text-on-surface pinned:pointer-events-none pinned:-mt-[calc(var(--step)+var(--screen))] pinned:h-[calc(4.55*var(--step)+var(--screen))] pinned:border-0 pinned:bg-transparent"
+      className="services-wall relative z-10 text-on-surface pinned:pointer-events-none pinned:-mt-[calc(var(--step)+var(--screen))] pinned:h-[calc(4.55*var(--step)+var(--screen))] "
     >
       <div id="services" tabIndex={-1} className="absolute top-0 outline-none pinned:top-[calc(0.85*var(--step)+80px)]" />
       <div className="pinned:sticky pinned:top-0 pinned:h-(--screen) pinned:overflow-clip">
@@ -78,27 +78,27 @@ export function Services() {
         {/* The openings stand between this line and the bottom of the screen. */}
         <div data-roof aria-hidden="true" className="absolute top-20 h-0 w-0 lg:top-24" />
 
-        <div className="room-gutter grid gap-gutter-xl py-section lg:grid-cols-12 pinned:contents">
-          <div data-copy={copyState(0)} data-stand className="service-intro flex flex-col gap-gutter-sm lg:col-span-4">
-            <p className={`${label} rise text-secondary pinned:text-on-surface`}>{services.kicker}</p>
-            <h2 id="services-title" className="service-heading font-display text-headline-lg-mobile text-balance lg:text-headline-lg">
+        <div className="room-gutter flex flex-col gap-gutter-xl py-section pinned:contents">
+          <div data-copy={copyState(0)} data-stand className="service-intro">
+            <p className={`${label} rise`}>{services.kicker}</p>
+            <h2 id="services-title" className="service-heading font-display">
               <Words text={services.title} />
             </h2>
-            <p className="service-text rise max-w-[54ch] text-body-md text-pretty text-on-surface-variant pinned:text-on-surface">
+            <p className="service-text rise text-body-md text-pretty">
               {services.intro}
             </p>
           </div>
 
           <ol
             role="list"
-            className="flex flex-col divide-y divide-outline-variant border-y border-outline-variant lg:col-span-8 pinned:contents"
+            className="service-list pinned:contents"
           >
             {services.items.map((item, index) => (
               <li
                 key={item.kicker}
                 data-copy={copyState(index + 1)}
                 data-stand
-                className="service-item grid gap-gutter-xs py-gutter-lg md:grid-cols-[2fr_3fr] md:grid-rows-[auto_auto_1fr] md:gap-x-gutter-xl"
+                className="service-item"
               >
                 {/* The opening as a still, for the plain list. */}
                 <Image
@@ -106,16 +106,16 @@ export function Services() {
                   alt={item.alt}
                   width={1264}
                   height={1344}
-                  sizes="(min-width: 768px) 30vw, 100vw"
+                  sizes="(min-width: 1024px) 25vw, (min-aspect-ratio: 9/10) 25vw, 100vw"
                   quality={85}
-                  className="mb-gutter-sm h-auto w-full md:row-span-3 md:mb-0 pinned:hidden"
+                  className="service-still pinned:hidden"
                 />
-                <p className={`${label} rise text-secondary pinned:text-on-surface`}>{item.kicker}</p>
+                <p className={`${label} rise`}>{item.kicker}</p>
                 <h3 className="service-title text-title-md lg:text-title-lg">
                   <Words text={item.title} />
                 </h3>
                 <div>
-                  <p className="service-text rise text-body-sm text-pretty text-on-surface-variant lg:text-body-md pinned:text-on-surface">
+                  <p className="service-text rise text-body-sm text-pretty lg:text-body-md">
                     {item.description}
                   </p>
                   <Go href={`/services/${item.slug}`} className="service-more button-line rise pointer-events-auto">
