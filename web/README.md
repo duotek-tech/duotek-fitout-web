@@ -143,7 +143,7 @@ The movement must be smooth on every device, without a loss of picture quality o
 
 A film needs a new file name whenever its content changes, because browsers keep the old one.
 
-Some visitors get a plain page with the same pictures and text instead: reduced motion, screens under 560px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
+Some visitors get a plain page with the same pictures and text instead: reduced motion, windows under 440px tall, no scripting, no WebGL2, no WebCodecs, or a walk that fails to load.
 
 ## Texts and pictures
 

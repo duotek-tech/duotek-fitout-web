@@ -5,7 +5,7 @@ export const SERVICES_ID = "services-wall";
 
 // Same conditions as the "pinned" variant in app/globals.css.
 export const PINNED_QUERY =
-  "(prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled)";
+  "(prefers-reduced-motion: no-preference) and (min-height: 440px) and (scripting: enabled)";
 
 let query: MediaQueryList | undefined;
 /** For the room and for the services wall after it. */

@@ -6,7 +6,7 @@
  * the same pictures and text. Keep the query in step with lib/room/pinned.ts.
  */
 @custom-variant pinned {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 440px) and (scripting: enabled) {
     &:not([data-static], [data-static] *) {
       @slot;
     }
@@ -839,6 +839,22 @@
         & .hero-row {
           flex-direction: column;
           align-items: flex-start;
+        }
+      }
+    }
+
+    /* Low windows, such as a small laptop with a bookmarks bar: closer spacing below the header. */
+    @media (min-aspect-ratio: 9 / 10) and (max-height: 540px) {
+      @variant pinned {
+        padding-bottom: 1.25rem;
+
+        & .hero-label {
+          margin-bottom: 0.75rem;
+        }
+
+        & .hero-row {
+          gap: 0.875rem;
+          margin-top: 1rem;
         }
       }
     }
