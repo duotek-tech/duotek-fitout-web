@@ -5,9 +5,11 @@
 /** For search engines and shared links. */
 export const metadata = {
   siteName: "Duotek Interiors",
-  title: "Interior Design, Fit-Out & MEP in Dubai, UAE | Duotek Interiors",
+  title: "Interior Design & Fit-Out in Dubai | Duotek Interiors",
   description:
     "Interior design, turnkey fit-out, civil works, MEP, joinery and maintenance for homes, offices and shops in Dubai and across the UAE, by Duotek Interiors.",
+  /** Shorter, for shared links. */
+  shared: "Interior design, fit-out, civil works, MEP, joinery and maintenance for homes, offices and shops in the UAE.",
   previewAlt: "Reception with a limestone desk, oak slats and a waiting area, and glass doors to the office",
 } as const;
 

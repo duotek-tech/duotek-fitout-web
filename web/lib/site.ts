@@ -21,19 +21,21 @@ export const paths = ["/", ...(isComplete ? services.map((item) => `/services/${
 
 const absolute = (path: string) => url + path;
 
-/** The pictures that shared links show. Each service has its own. */
-const PREVIEW = "/preview.jpg";
-const previewOf = (service: Service) => `/preview/${service.slug}.jpg`;
+/** The pictures that shared links show. Each service has its own. New pictures need a new number, because other websites keep a copy. */
+const VERSION = "?v=2";
+const PREVIEW = `/preview.jpg${VERSION}`;
+const previewOf = (service: Service) => `/preview/${service.slug}.jpg${VERSION}`;
 
 /** Title, description, address and preview of a page. */
 export function describe(path: string, title: string, description: string, service?: Service): Metadata {
   const preview = { url: service ? previewOf(service) : PREVIEW, width: 1200, height: 630, alt: service ? `${service.title}, ${metadata.siteName}` : metadata.previewAlt };
+  const shared = service ? service.summary : metadata.shared;
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", locale: "en_AE", siteName: metadata.siteName, url: path, title, description, images: [preview] },
-    twitter: { card: "summary_large_image", title, description, images: [preview] },
+    openGraph: { type: "website", locale: "en_AE", siteName: metadata.siteName, url: path, title, description: shared, images: [preview] },
+    twitter: { card: "summary_large_image", title, description: shared, images: [preview] },
   };
 }
 

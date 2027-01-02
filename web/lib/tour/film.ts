@@ -60,7 +60,14 @@ const PATIENCE = 60;
 /** More pictures per second than this make no difference to the eye. */
 const ENOUGH = 120;
 
-export const canPlay = () => typeof VideoDecoder !== "undefined" && typeof EncodedVideoChunk !== "undefined";
+/**
+ * True if the browser can decode the films. Ask this before anything else: a browser without H.264
+ * then shows the pictures at once, and neither starts the graphics card nor loads a film.
+ */
+export const canPlay = () =>
+  typeof VideoDecoder !== "undefined" &&
+  typeof EncodedVideoChunk !== "undefined" &&
+  document.createElement("video").canPlayType('video/mp4; codecs="avc1.640028"') !== "";
 
 export function createFilm(gl: WebGL2RenderingContext, url: string, { keep, exact = false }: Options, onError: (error: unknown) => void) {
   const abort = new AbortController();

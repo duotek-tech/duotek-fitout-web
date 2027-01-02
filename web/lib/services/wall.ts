@@ -3,6 +3,7 @@
 // beyond the left end of the wall, so the wall can slide in front of the finished room.
 // The shape of the openings is in bays.ts. Their soft light is public/services/light.webp.
 
+import { getGraphics } from "../graphics";
 import { createPace } from "../room/pace";
 import { createPrograms, type Program } from "../room/programs";
 import { createSteps, FIRST_STEP, SECOND_STEP } from "../room/steps";
@@ -395,7 +396,7 @@ async function download(url: string, signal: AbortSignal) {
 
 /** Prepares the wall on its own canvas. Returns null if the browser has no WebGL2. */
 export function createWall(canvas: HTMLCanvasElement, urls: { light: string; photo: string }) {
-  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
+  const gl = getGraphics(canvas, { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const textures: WebGLTexture[] = [];
   const abort = new AbortController();

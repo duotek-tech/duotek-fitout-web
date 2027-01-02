@@ -1,6 +1,7 @@
 // Draws the whole walk on one WebGL2 canvas: the film of the reception and the office from
 // lib/tour/film.ts, and in front of it the entrance from door.ts.
 
+import { getGraphics } from "../graphics";
 import { createFilm } from "../tour/film";
 import { createDoor, type DoorFrame, onScreen, OPENING } from "./door";
 import { createPace } from "./pace";
@@ -138,7 +139,7 @@ export type Sources = {
 };
 
 export function createRoomRenderer(canvas: HTMLCanvasElement, sources: Sources, onError: (error: unknown) => void) {
-  const gl = canvas.getContext("webgl2", {
+  const gl = getGraphics(canvas, {
     alpha: false,
     antialias: false,
     powerPreference: "high-performance",

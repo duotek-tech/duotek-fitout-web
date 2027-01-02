@@ -139,6 +139,7 @@ The movement must be smooth on every device, without a loss of picture quality o
 - **Keeping pace** (`lib/room/pace.ts`). The page asks the graphics card when it has finished a picture. If the card is late, the page leaves one picture out instead of letting them queue, and then draws with fewer pixels. Edges in the entrance and the services wall stay as sharp as the screen. The office is drawn smaller only while the visitor walks. While only light and shadows move, every second picture is enough, which saves battery.
 - **A film in layers** (`lib/tour/film.ts`). If the video decoder or the connection is slow, the walk uses every second, fourth or eighth picture and works out the views in between. So it never waits and never jumps. All pictures follow as soon as there is time.
 - **A quiet start** (`lib/room/programs.ts`, `surfaces.ts`). Drawing code and surfaces are prepared in small parts, so that the page can always be scrolled.
+- **Weak devices** (`lib/graphics.ts`, `canPlay` in `lib/tour/film.ts`). A browser without H.264, or without a graphics card, gets the plain page at once. It starts no scene and loads no film. Google's PageSpeed test seems to use such a browser.
 - **Recovery** (`lib/room/context.ts`). If the browser takes the graphics card or the decoder away, the scene starts again at the same place. After three losses the plain page takes over.
 
 A film needs a new file name whenever its content changes, because browsers keep the old one.

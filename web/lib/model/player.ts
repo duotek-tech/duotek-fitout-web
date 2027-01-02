@@ -1,3 +1,4 @@
+import { getGraphics } from "../graphics";
 import { createPrograms } from "../room/programs";
 import { createFilm } from "../tour/film";
 
@@ -32,7 +33,7 @@ void main() {
 /** Returns null without WebGL2. "onShow" is called with the first picture. */
 export function createModel(canvas: HTMLCanvasElement, url: string, start: number, onShow: () => void, onError: (error: unknown) => void) {
   // An empty canvas lets the still picture behind it through. Without "alpha" it would be black.
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
+  const gl = getGraphics(canvas, { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const programs = createPrograms(gl);
   const started = programs.start(FRAGMENT);

@@ -7,7 +7,7 @@ type Link = { label: string; href: string };
 export type Service = {
   slug: string;
   title: string;
-  /** One line for the list on the home page. */
+  /** One line for the list on the home page and for shared links. */
   summary: string;
   /** For the browser tab and search results. */
   metaTitle: string;
@@ -40,7 +40,7 @@ export const services: Service[] = [
     slug: "interior-design",
     title: "Interior Design",
     summary: "Concept design, space planning, 2D drawings, 3D visualisation and material selection.",
-    metaTitle: "Interior Design & Space Planning in Dubai",
+    metaTitle: "Interior Design in Dubai, UAE",
     metaDescription:
       "Interior design in Dubai and across the UAE: concepts, space planning, 2D drawings, 3D visualisation and materials for homes, offices, shops and salons.",
     lead: "A good space starts on paper. Your needs become a concept, a layout, drawings and 3D pictures, so that you can decide before any work begins.",
@@ -155,7 +155,7 @@ export const services: Service[] = [
     slug: "civil-finishing",
     title: "Civil & Finishing",
     summary: "Masonry, plastering, gypsum, ceilings, flooring, tiling and painting.",
-    metaTitle: "Civil, Gypsum, Tiling & Painting in Dubai",
+    metaTitle: "Civil & Finishing Works in Dubai",
     metaDescription:
       "Civil and finishing works in Dubai and across the UAE: blockwork, plaster, waterproofing, gypsum partitions, false ceilings, flooring, tiling and painting.",
     lead: "Straight walls, level floors and clean edges. Everything that you see and touch later depends on the layers below it.",
@@ -234,7 +234,7 @@ export const services: Service[] = [
     slug: "mep-services",
     title: "MEP Services",
     summary: "HVAC and air-conditioning, electrical installation, plumbing and sanitary works.",
-    metaTitle: "MEP: AC, Electrical & Plumbing in Dubai",
+    metaTitle: "MEP: AC, Electrical & Plumbing Dubai",
     metaDescription:
       "MEP services in Dubai and across the UAE: air-conditioning, ducting and ventilation, electrical works and lighting, plumbing, drainage and sanitary fixtures.",
     lead: "Cool air, good light, safe power and water that runs as it should. MEP is the part of a building that you notice only when it is missing.",
@@ -348,7 +348,7 @@ export const services: Service[] = [
     slug: "specialist-works",
     title: "Specialist Works",
     summary: "Glass and aluminium, partitions, wall features, waterproofing and smart solutions.",
-    metaTitle: "Glass, Partitions & Smart Interiors in Dubai",
+    metaTitle: "Glass & Aluminium Partitions in Dubai",
     metaDescription:
       "Specialist interior works in Dubai and the UAE: glass partitions, aluminium doors and windows, feature walls, acoustic panels, smart lighting and blinds.",
     lead: "Glass, metal, sound and smart control. These details need their own knowledge, and they work best when they are planned with the rest of the interior.",
@@ -415,7 +415,7 @@ export const services: Service[] = [
     slug: "maintenance",
     title: "Maintenance",
     summary: "General building maintenance, repairs and preventive maintenance.",
-    metaTitle: "Building Maintenance & Repair in Dubai",
+    metaTitle: "Building Maintenance & Repair Dubai",
     metaDescription:
       "Building maintenance and repair in Dubai and across the UAE: electrical, plumbing and AC maintenance, painting, ceilings, floors, doors and carpentry.",
     lead: "A finished space stays good when small things are looked after early. From a dripping tap to a tired ceiling, repairs and regular care in one place.",
