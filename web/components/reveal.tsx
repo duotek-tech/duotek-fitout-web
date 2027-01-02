@@ -28,7 +28,7 @@ export function Reveal({ children, className = "", early = false }: { children: 
   }, [early]);
 
   return (
-    <div ref={ref} data-copy={here ? "on" : "before"} className={className}>
+    <div ref={ref} data-copy={here ? "on" : "before"} className={`reveal ${className}`}>
       {children}
     </div>
   );

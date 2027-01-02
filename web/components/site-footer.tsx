@@ -1,4 +1,6 @@
-import { contact, footer, header, services } from "@/content/home";
+import { contact, footer, header } from "@/content/home";
+import { services } from "@/content/services";
+import { PrivacyChoices } from "./analytics";
 import { Go } from "./go";
 import { Reveal } from "./reveal";
 
@@ -13,7 +15,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
     },
     {
       title: footer.servicesTitle,
-      links: services.items.map((item) => ({ label: item.title, href: `/services/${item.slug}` })),
+      links: services.map((item) => ({ label: item.title, href: `/services/${item.slug}` })),
     },
     { title: footer.groupTitle, links: footer.groupLinks },
   ];
@@ -44,6 +46,11 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
                     </Go>
                   </li>
                 ))}
+                {group.title === footer.groupTitle && (
+                  <li>
+                    <PrivacyChoices className={link} />
+                  </li>
+                )}
               </ul>
             </nav>
           ))}

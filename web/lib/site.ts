@@ -1,36 +1,38 @@
 import type { Metadata } from "next";
-import { about, contact, metadata, questions, services } from "@/content/home";
-import type { Service } from "@/content/services";
+import { about, contact, metadata, questions } from "@/content/home";
+import { type Service, services } from "@/content/services";
+import { ADDRESS } from "./address";
 import { isComplete } from "./parts";
 
 // Everything that search engines read apart from the text itself.
 //
-// Two settings decide what they may do. Both are read when the site is built:
-//   SITE_URL       the final address, for example https://example.com
-//   SITE_INDEXING  "on" only after the owner has approved the release
-// Without both, every page asks search engines to stay away. Never switch indexing on for a
-// test address.
+// Two settings can change what they may do. Both are read when the site is built, and neither is needed:
+//   SITE_URL       another address than the one in lib/address.ts
+//   SITE_INDEXING  "off" asks search engines to stay away
+// A copy on Vercel and the short version are always hidden.
 
-const url = process.env.SITE_URL?.replace(/\/+$/, "");
+const url = (process.env.SITE_URL ?? ADDRESS).replace(/\/+$/, "");
 
-export const siteUrl = url ? new URL(url) : undefined;
-export const isIndexed = Boolean(url) && process.env.SITE_INDEXING === "on";
+export const siteUrl = new URL(url);
+export const isIndexed = isComplete && process.env.SITE_INDEXING !== "off" && !process.env.VERCEL;
 
 /** Pages for the sitemap. */
-export const paths = ["/", ...(isComplete ? services.items.map((item) => `/services/${item.slug}`) : [])];
+export const paths = ["/", ...(isComplete ? services.map((item) => `/services/${item.slug}`) : [])];
 
-const absolute = (path: string) => (url ? url + path : path);
+const absolute = (path: string) => url + path;
 
-/** The picture that shared links show. */
-const preview = { url: "/preview.jpg", width: 1200, height: 630, alt: metadata.previewAlt };
+/** The pictures that shared links show. Each service has its own. */
+const PREVIEW = "/preview.jpg";
+const previewOf = (service: Service) => `/preview/${service.slug}.jpg`;
 
 /** Title, description, address and preview of a page. */
-export function describe(path: string, title: string, description: string): Metadata {
+export function describe(path: string, title: string, description: string, service?: Service): Metadata {
+  const preview = { url: service ? previewOf(service) : PREVIEW, width: 1200, height: 630, alt: service ? `${service.title}, ${metadata.siteName}` : metadata.previewAlt };
   return {
     title,
     description,
-    ...(url && { alternates: { canonical: path } }),
-    openGraph: { type: "website", locale: "en_AE", siteName: metadata.siteName, title, description, images: [preview], ...(url && { url: path }) },
+    alternates: { canonical: path },
+    openGraph: { type: "website", locale: "en_AE", siteName: metadata.siteName, url: path, title, description, images: [preview] },
     twitter: { card: "summary_large_image", title, description, images: [preview] },
   };
 }
@@ -52,16 +54,19 @@ const division = {
   "@id": absolute("/#organization"),
   name: metadata.siteName,
   url: absolute("/"),
-  image: absolute(preview.url),
+  image: absolute(PREVIEW),
   description: metadata.description,
   parentOrganization: group,
   telephone: contact.phone.value,
   email: contact.email,
   address: { "@type": "PostalAddress", streetAddress: contact.street, addressLocality: contact.city, addressCountry: "AE" },
   hasMap: contact.map,
-  openingHours: ["Mo-Fr 08:30-17:30", "Sa 08:30-13:00"],
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:30", closes: "17:30" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "08:30", closes: "13:00" },
+  ],
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
-  knowsAbout: ["Office interiors", ...(isComplete ? services.items.map((item) => item.title) : []), "ELV systems", "Structured cabling", "Access control"],
+  knowsAbout: ["Interior fit-out", ...(isComplete ? services.flatMap((item) => [item.title, ...item.parts.map((part) => part.title)]) : [])],
 };
 
 const faq = (items: readonly { question: string; answer: string }[]) => ({
@@ -75,11 +80,11 @@ const faq = (items: readonly { question: string; answer: string }[]) => ({
 
 const catalog = {
   "@type": "OfferCatalog",
-  name: services.title,
-  itemListElement: services.items.map((item) => ({
+  name: "Services of Duotek Interiors",
+  itemListElement: services.map((item) => ({
     "@type": "Service",
     name: item.title,
-    description: item.description,
+    description: item.summary,
     url: absolute(`/services/${item.slug}`),
     provider: { "@id": division["@id"] },
   })),
@@ -94,23 +99,34 @@ export const homeData = {
   ],
 };
 
-export const serviceData = (service: Service, name: string) => ({
+export const serviceData = (service: Service) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Service",
-      name,
+      name: service.title,
       description: service.metaDescription,
       url: absolute(`/services/${service.slug}`),
-      serviceType: name,
+      serviceType: service.title,
+      image: absolute(previewOf(service)),
       areaServed: division.areaServed,
       provider: division,
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: service.title,
+        itemListElement: service.parts.map((part) => ({
+          "@type": "Service",
+          name: part.title,
+          description: part.points.join(", "),
+          url: absolute(`/services/${service.slug}#${part.id}`),
+        })),
+      },
     },
     {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: metadata.siteName, item: absolute("/") },
-        { "@type": "ListItem", position: 2, name, item: absolute(`/services/${service.slug}`) },
+        { "@type": "ListItem", position: 2, name: service.title, item: absolute(`/services/${service.slug}`) },
       ],
     },
     faq(service.questions),

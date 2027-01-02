@@ -29,7 +29,7 @@ export async function sendEnquiry(form: FormData) {
   if (isBot) email.set("botcheck", "on");
 
   // The sheet has the columns of the form on duotek.ae.
-  const line = new URLSearchParams({ website: window.location.hostname, page: window.location.pathname, phone: "", service: "Office interiors", ...person });
+  const line = new URLSearchParams({ website: window.location.hostname, page: window.location.pathname, phone: "", service: "Interiors and fit-out", ...person });
   const signal = AbortSignal.timeout(PATIENCE);
   const post = (url: string, body: BodyInit, init?: RequestInit) => accepted(fetch(url, { method: "POST", body, signal, ...init }));
   const sent = [post(EMAIL.url, email, { headers: { Accept: "application/json" } })];

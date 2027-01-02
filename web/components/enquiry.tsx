@@ -2,6 +2,7 @@
 
 import { type SyntheticEvent, useRef, useState } from "react";
 import { contact, enquiry } from "@/content/home";
+import { track } from "@/lib/analytics";
 import { sendEnquiry } from "@/lib/enquiry";
 import { Reveal } from "./reveal";
 import { Words } from "./words";
@@ -47,6 +48,7 @@ export function Enquiry() {
       await sendEnquiry(data);
       form.reset();
       setState("sent");
+      track("generate_lead");
     } catch {
       setEmail(draft(data));
       setState("failed");
@@ -69,7 +71,7 @@ export function Enquiry() {
           </h2>
           <p className="rise max-w-[44ch] text-body-md text-pretty lg:text-body-lg">{enquiry.intro}</p>
           <div className="rise mt-gutter-lg border-t border-on-surface/25 pt-gutter-md">
-            <p className={`${label} text-on-secondary-container`}>{enquiry.direct.kicker}</p>
+            <p className={`${label} text-on-surface`}>{enquiry.direct.kicker}</p>
             <dl className="mt-gutter-sm grid grid-cols-[auto_1fr] gap-x-gutter-lg gap-y-2 text-body-md">
               <dt>{enquiry.direct.phone}</dt>
               <dd>

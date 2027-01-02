@@ -1,20 +1,20 @@
 // Single source for visible text. The first wording came from the Stitch desktop design. On
-// 29 December 2026 the owner asked for final texts instead of the concept ones, and on 31 December for the
-// softer wording of today, see README.md. Say only what is true: no invented projects, clients or numbers.
+// 29 December 2026 the owner asked for final texts instead of the concept ones. Since 2 January 2027 the
+// services are those of the services profile of Duotek Interiors, see README.md. Say only what is true: no invented projects, clients or numbers.
 
 /** For search engines and shared links. */
 export const metadata = {
   siteName: "Duotek Interiors",
-  title: "Office Interiors in Dubai, UAE | Duotek Interiors",
+  title: "Interior Design, Fit-Out & MEP in Dubai, UAE | Duotek Interiors",
   description:
-    "Office interiors in Dubai and across the UAE: site survey, finishes, joinery and handover, planned with networks, CCTV and access control by Duotek Group.",
+    "Interior design, turnkey fit-out, civil works, MEP, joinery and maintenance for homes, offices and shops in Dubai and across the UAE, by Duotek Interiors.",
   previewAlt: "Reception with a limestone desk, oak slats and a waiting area, and glass doors to the office",
 } as const;
 
 export const header = {
   skipLink: "Skip to main content",
   brand: "DUOTEK INTERIORS",
-  brandNote: "Office interiors · UAE",
+  brandNote: "Design · Fit-out · MEP",
   nav: [
     // "Transformation" in Stitch. Changed at the owner's request, see README.md.
     { label: "Office Tour", href: "#office-tour" },
@@ -22,60 +22,66 @@ export const header = {
     { label: "Process", href: "#process" },
     { label: "About", href: "#about" },
   ],
-  cta: { label: "Request Consultation", shortLabel: "Enquire", href: "#enquiry" },
+  cta: { label: "Request a Quote", shortLabel: "Enquire", href: "#enquiry" },
 } as const;
 
 export const hero = {
   divisionLabel: "Part of Duotek Group",
-  title: "Office interiors in the UAE, from empty floor to workspace.",
+  title: "Interior design and fit-out in the UAE, from plan to handover.",
   intro:
-    "Space, materials, joinery and technology, planned by one team.",
+    "Design, civil works, MEP, finishing and maintenance for homes, offices and shops.",
   sequenceCta: { label: "Take the tour", href: "#office-tour" },
-  enquiryCta: { label: "Request Consultation", href: "#enquiry" },
+  enquiryCta: { label: "Request a Quote", href: "#enquiry" },
   /** Read out by screen readers only. */
   doorLabel: "Open the doors",
   imageAlt:
     "Office interior in warm honed limestone, natural rift-cut oak joinery, matte charcoal glass partitions, and neutral bouclé seating",
 } as const;
 
-// The four openings come from the Stitch draft, the names of the services from the owner.
+// Four of the seven groups of services stand in the openings of the wall, each with the picture that
+// shows it best. The list after the wall has all of them, see services.ts.
 export const services = {
   kicker: "02 · Services",
-  title: "Four services for one good office.",
+  title: "Seven services for one good space.",
   intro:
-    "One plan for the whole office, or only for the part that yours is missing.",
+    "Four of them are in this wall. The full list comes right after it.",
   /** Leads to the page of a service, see services.ts. */
   more: "More about this service",
   items: [
     {
-      slug: "site-survey-preparation",
-      kicker: "01 / Survey",
-      title: "Site Survey & Preparation",
-      description: "We measure the space, check its levels by laser and record what is there, so that every later decision starts from facts.",
+      slug: "civil-finishing",
+      kicker: "01 / Build",
+      title: "Civil & Finishing",
+      description: "Masonry, plaster, waterproofing, gypsum walls and ceilings, then floors, tiles and paint on a level base.",
       alt: "Bare concrete room with a laser level on a tripod that marks the floor and the walls",
     },
     {
-      slug: "office-systems-technology",
+      slug: "mep-services",
       kicker: "02 / Systems",
-      title: "Office Systems & Technology",
-      description: "Networks, cabling, telephony, CCTV and access control, planned together with air, light and power in one ceiling.",
+      title: "MEP Services",
+      description: "Air-conditioning and ventilation, electrical works and lighting, plumbing and sanitary fixtures.",
       alt: "Air duct, insulated pipes, a red pipe and a cable tray, one above the other",
     },
     {
-      slug: "interior-finishes-materials",
-      kicker: "03 / Materials",
-      title: "Interior Finishes & Materials",
-      description: "Acoustic glass, stone and timber surfaces, made-to-measure joinery, and ceilings that keep rooms quiet.",
+      slug: "joinery-custom-furniture",
+      kicker: "03 / Joinery",
+      title: "Joinery & Custom Furniture",
+      description: "Kitchens, wardrobes, cabinets, reception counters, doors and wall panels, made to measure.",
       alt: "Upright oak fins in front of a dark metal frame",
     },
     {
-      slug: "coordination-handover",
-      kicker: "04 / Handover",
-      title: "Coordination & Handover",
-      description: "One schedule, one contact, a final check of every room and one complete handover file, so that you can move in.",
+      slug: "turnkey-fit-out",
+      kicker: "04 / Complete",
+      title: "Turnkey Fit-Out",
+      description: "The whole interior as one coordinated scope, new or renovated, from the first layout to the handover.",
       alt: "Open door with a card reader and a view into the finished office",
     },
   ],
+  /** The list after the wall. */
+  list: {
+    title: "Everything we do.",
+    intro: "For villas, apartments, offices, shops, salons, restaurants and cafés.",
+  },
 } as const;
 
 // The walk through the office. The room names are the owner's. The texts say what can be seen in the 3D
@@ -84,7 +90,7 @@ export const tour = {
   title: "Five rooms of one office.",
   /** Read out for the plus sign on the room signs of phones. */
   more: "About this room",
-  cta: { label: "Discuss your office", href: "#enquiry" },
+  cta: { label: "Discuss your project", href: "#enquiry" },
   skipLink: "Skip the walk through the office",
   rooms: [
     {
@@ -129,7 +135,7 @@ export const process = {
     {
       kicker: "Phase 01",
       title: "Brief & Site Survey",
-      description: "We measure the space, check the existing services, and agree on people, rooms and budget.",
+      description: "We measure the space, check the existing services, and agree on rooms, use and budget.",
       alt: "Model of the bare office floor from above, with coloured areas for each room",
     },
     {
@@ -140,8 +146,8 @@ export const process = {
     },
     {
       kicker: "Phase 03",
-      title: "Interiors & Joinery",
-      description: "Cables and ceilings first, then glass, stone and timber, while the joinery is made in the workshop.",
+      title: "Fit-Out & MEP",
+      description: "Civil works, MEP and ceilings first, then tiles, glass, stone and paint, while the joinery is made to measure.",
       alt: "The same model with ducts and cable trays, oak walls, glass partitions and finished floors",
     },
     {
@@ -155,18 +161,18 @@ export const process = {
 
 export const about = {
   kicker: "04 · About Duotek Interiors",
-  title: "One group for the office and the technology inside it.",
-  text: "Duotek Interiors is the office interiors brand of Duotek Group. One team plans space, materials and joinery, together with the Group's networks, CCTV and access control.",
+  title: "One coordinated scope, from planning to completion.",
+  text: "Duotek Interiors provides interior design, fit-out and building services for homes, offices and shops. Design, civil works, MEP, finishing and maintenance come together in one coordinated scope.",
   /** Three pictures that slide together. */
   disciplines: [
-    { name: "Office systems", alt: "Air ducts, copper pipes and a cable tray above an office" },
-    { name: "Quiet rooms", alt: "Glass partitions of the cabins and ribbed, upholstered wall panels" },
+    { name: "MEP services", alt: "Air ducts, copper pipes and a cable tray above an office" },
+    { name: "Glass & partitions", alt: "Glass partitions of the cabins and ribbed, upholstered wall panels" },
     { name: "Bespoke joinery", alt: "Oak slats and shelves" },
   ],
   facts: [
     { name: "Part of", value: "Duotek Group" },
     { name: "Based in", value: "Al Nahda 1, Dubai" },
-    { name: "Serves", value: "Offices across the UAE" },
+    { name: "Serves", value: "Homes, offices and shops in the UAE" },
   ],
   /** From https://duotek.ae/about/, read on 29 December 2026. This is the Group's work, not that of Duotek Interiors. */
   group: {
@@ -176,26 +182,32 @@ export const about = {
   },
 } as const;
 
-// Written for visitors who search for office interiors, and for the answers of AI assistants. Every
+// Written for visitors who search for interior design and fit-out, and for the answers of AI assistants. Every
 // number names its source. Check the sources once a year.
 export const questions = {
   kicker: "05 · Questions",
-  title: "Good questions before a new office.",
+  title: "Good questions before you start.",
   items: [
     {
-      question: "What belongs to an office interior?",
+      question: "Which services does Duotek Interiors offer?",
       answer:
-        "Everything that turns an empty floor into a place to work: the layout, glass, ceilings, floors and joinery, light and sound, furniture, and the technology behind it, such as networks, screens and access control.",
-      link: { label: "See the four services", href: "/#services" },
+        "Seven groups: interior design, turnkey fit-out, civil and finishing works, MEP services (air-conditioning, electrical and plumbing), joinery and custom furniture, specialist works such as glass, aluminium and smart control, and building maintenance. Take the whole scope, or only the part that you need.",
+      link: { label: "See all services", href: "/#all-services" },
     },
     {
-      question: "How much does an office interior cost in Dubai?",
+      question: "Do you work on homes as well as offices?",
+      answer:
+        "Yes. The services are for villas and apartments, offices, shops and showrooms, salons and spas, restaurants and cafés. We are based in Al Nahda 1, Dubai, and work across the UAE, depending on the scope and the location.",
+      link: { label: "Turnkey fit-out", href: "/services/turnkey-fit-out" },
+    },
+    {
+      question: "How much does an office fit-out cost in Dubai?",
       answer:
         "As a guide to the market, Turner & Townsend puts the average medium-specification office project in Dubai and Abu Dhabi at AED 11,077 per square metre in 2026, about AED 1,030 per square foot. This is not our price. Yours depends on the area, the condition of the space, the technology, and the amount of glass and joinery. A survey and a clear brief give you a real figure.",
       link: { label: "Turner & Townsend cost guide 2026", href: "https://reports.turnerandtownsend.com/office-fit-out-cost-guide-2026/dubai-and-abu-dhabi" },
     },
     {
-      question: "How long does a new office interior take?",
+      question: "How long does a fit-out take?",
       answer:
         "It depends on the area, the condition of the space, the rules of the building and the joinery. Made-to-order items often set the pace, so they should be decided early. A realistic schedule comes after the site survey, not before it.",
       link: null,
@@ -203,8 +215,8 @@ export const questions = {
     {
       question: "What should we have ready for the first conversation?",
       answer:
-        "The location, the approximate area, the number of people and the date when you want to move in. A floor plan and a few photos of the space help a lot. Please also ask building management early which rules apply to your unit.",
-      link: { label: "Site survey and preparation", href: "/services/site-survey-preparation" },
+        "The location, the type of space, its approximate area and the date when you want to move in or open. A floor plan and a few photos help a lot. Please also ask building management early which rules apply to your unit.",
+      link: { label: "Send your details", href: "/#enquiry" },
     },
     {
       question: "Can you include IT, CCTV and access control in the same project?",
@@ -216,11 +228,6 @@ export const questions = {
       question: "What is the difference between shell and core, Category A and Category B?",
       answer:
         "Shell and core is the base building with bare office floors. Category A usually adds the landlord's basic finishes, such as raised floors, ceilings and general lighting. Category B is the tenant's own interior: meeting rooms, cabins, joinery, branding and furniture. These terms have no fixed definition, so check what your lease includes.",
-      link: null,
-    },
-    {
-      question: "Where do you work?",
-      answer: "We are based in Al Nahda 1, Dubai, and serve offices across the UAE, depending on the scope and the location.",
       link: null,
     },
     {
@@ -244,16 +251,16 @@ export const contact = {
 
 export const enquiry = {
   kicker: "06 · Project Enquiry",
-  title: "Tell us about your office.",
-  intro: "Share the location, the approximate area and your lease dates. That is enough for a first conversation.",
+  title: "Planning a new space or upgrading an existing one?",
+  intro: "Tell us about your interior design, fit-out, MEP or maintenance requirements and request a quotation. The location and the approximate area are enough to start.",
   fields: {
     name: { label: "Full name *", error: "Please enter your full name." },
-    email: { label: "Work email *", placeholder: "name@company.ae", error: "Please enter a valid work email address." },
+    email: { label: "Email *", placeholder: "name@example.com", error: "Please enter a valid email address." },
     company: { label: "Company" },
     area: { label: "Location and approximate area", placeholder: "e.g. Business Bay, 450 sqm" },
     notes: {
       label: "About the project",
-      placeholder: "The condition of the space today, the date you want to move in, and the rooms you need.",
+      placeholder: "The services you need, the condition of the space today, and the date when you want to move in.",
     },
   },
   submit: "Send enquiry",
@@ -263,13 +270,22 @@ export const enquiry = {
   sent: "Thank you. Your enquiry has been sent to Duotek Group.",
   failed: "Your enquiry could not be sent. Your text is still here, so please try again or",
   failedLink: "send it by email",
-  subject: "Office interiors enquiry",
+  subject: "Duotek Interiors enquiry",
   direct: { kicker: "Direct Contact", phone: "Phone", email: "Email", address: "Office", hours: "Hours" },
+} as const;
+
+/** Only shown when Google Analytics is set up, see lib/analytics.ts. The two choices are named as in the privacy notice. */
+export const cookies = {
+  title: "Cookies",
+  text: "May we count visits with cookies from Google Analytics? It shows us which pages help. What you write in the form is never part of it.",
+  all: "Accept all cookies",
+  essential: "Accept only essential",
+  again: "Privacy choices",
 } as const;
 
 export const footer = {
   brand: "DUOTEK INTERIORS",
-  note: "Office interiors by Duotek Group, Dubai.",
+  note: "Interior design, fit-out, MEP and maintenance. Part of Duotek Group, Dubai.",
   pictures: "The interiors on this website are 3D visualisations, not photographs of completed projects.",
   pagesTitle: "Website",
   servicesTitle: "Services",

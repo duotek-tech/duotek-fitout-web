@@ -1,11 +1,11 @@
-import { about, contact, metadata, process, questions, services } from "@/content/home";
-import { services as pages } from "@/content/services";
+import { about, contact, metadata, process, questions } from "@/content/home";
+import { services } from "@/content/services";
 import { isComplete } from "@/lib/parts";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const link = (path: string) => (siteUrl ? new URL(path, siteUrl).href : path);
+const link = (path: string) => new URL(path, siteUrl).href;
 
 /** A plain summary of the website for AI assistants, see https://llmstxt.org. */
 export function GET() {
@@ -16,9 +16,9 @@ export function GET() {
     ...(isComplete
       ? [
           "## Services",
-          services.items
-            .map((item) => `- [${item.title}](${link(`/services/${item.slug}`)}): ${pages.find((page) => page.slug === item.slug)?.lead}`)
-            .join("\n"),
+          ...services.map((item) =>
+            [`### [${item.title}](${link(`/services/${item.slug}`)})`, item.summary, ...item.parts.map((part) => `- ${part.title}: ${part.points.join("; ")}`)].join("\n"),
+          ),
           "## Process",
           process.phases.map((phase, index) => `${index + 1}. ${phase.title}: ${phase.description}`).join("\n"),
           "## Questions",

@@ -6,6 +6,7 @@ import { Process } from "@/components/process";
 import { QuestionList } from "@/components/questions";
 import { Reveal } from "@/components/reveal";
 import { Room } from "@/components/room";
+import { ServiceList } from "@/components/service-list";
 import { Services } from "@/components/services";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -26,6 +27,7 @@ export default function HomePage() {
         {isComplete && (
           <>
             <Services />
+            <ServiceList />
             <Process />
             <About />
             <section id="questions" aria-labelledby="questions-title" className="border-t border-outline-variant bg-surface text-on-surface">

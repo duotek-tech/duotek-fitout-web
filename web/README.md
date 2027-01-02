@@ -1,6 +1,6 @@
 # Duotek Interiors website
 
-Status: design approved on 29 December 2026 and prepared for release. Not released yet: it still needs its final address, and it may only be shown as a closed preview until then, see "Preview on Vercel".
+Status: design approved on 29 December 2026, public on https://duotekinteriors.com since 31 December 2026. Hostinger publishes every push to `main`.
 
 The visitor opens a pair of doors and stands in a wide reception with a waiting area. Sliding glass doors lead on into a finished office: the hall, the cabins, the meeting room and the senior office.
 
@@ -18,16 +18,17 @@ npm run typecheck
 npm run build && npm run start
 ```
 
-No environment variables are needed for development. Two settings matter only for the release, see "Search engines" below.
+No environment variables are needed for development.
 
 ## Where things live
 
 - `content/home.ts`: all text of the home page, the header and the footer. Do not reword without the owner's approval.
-- `content/services.ts`: the text of the four service pages.
+- `content/services.ts`: the seven groups of services with all sixteen services and their points, and the text of the seven service pages.
 - `app/globals.css`: colours, type sizes and spacing from the Stitch design system, plus the styles for the live scene.
 - `app/fonts/`: Syne, Instrument Sans and Fira Code, served by this site, with their OFL licences. Only the Latin character set is included.
 - `components/room.tsx`: the hero, the entrance, the five rooms and the code that runs the walk.
 - `components/services.tsx`: the services wall after the senior office.
+- `components/service-list.tsx`: the list of all services after the wall.
 - `components/process.tsx`, `about.tsx`, `questions.tsx`, `enquiry.tsx`, `site-footer.tsx`: the rest of the home page.
 - `components/model.tsx`: the office as a model that builds itself, in Process and on the service pages. `lib/model/player.ts` plays its film.
 - `app/services/[slug]/page.tsx`: the page of a service.
@@ -71,7 +72,7 @@ The reception and the office are one 3D model. The page plays a true camera walk
 ## How the services wall behaves
 
 1. After the senior office the visitor has half a screen of scrolling to look around. Then a stone wall slides in from the right by itself and covers the office, so that it never stops half way. Scrolling back past the same point sends it away again. The header returns when the wall stands still.
-2. Scrolling moves the visitor along the wall: first the heading, then four openings, one for each service. The texts are fixed to the wall.
+2. Scrolling moves the visitor along the wall: first the heading, then four openings, each with one of the seven groups of services. The list after the wall has all seven. The texts are fixed to the wall.
 3. Something moves in each opening when the visitor arrives: a laser level settles, pipes and ducts grow in, oak fins turn, and a door opens onto the finished office.
 4. The wall is prepared in the background after the entrance has started. On a slow connection the texts appear on plain stone colour first.
 5. The plain page shows the four openings as still pictures, side by side in the same stone wall.
@@ -86,17 +87,16 @@ The reception and the office are one 3D model. The page plays a true camera walk
 
 ## Search engines
 
-Every page has its own title, description, preview picture and structured data (`lib/site.ts`). The four service pages answer common questions, so that people who search for a service find a page about it.
+Every page has its own title, description, preview picture and structured data (`lib/site.ts`). The seven service pages answer common questions, so that people who search for a service find a page about it. The addresses of the four earlier pages lead to the new ones, see `next.config.ts`.
 
-**The website is hidden from search engines until the owner approves the release.** To make it visible, build it with both settings:
+The address is in `lib/address.ts`. Canonical addresses, the sitemap, shared links and structured data use it, and `www` leads to it (`next.config.ts`). Search engines may list the website. `SITE_INDEXING=off` at the hosting company hides it again with the next build. A copy on Vercel is always hidden. Being listed does not promise a position in the results.
 
-```sh
-SITE_URL=https://the-final-address SITE_INDEXING=on npm run build
-```
+- **Google Search Console:** verify the domain at the hosting company (DNS record), or put the value of the "HTML tag" into `SEARCH_CONSOLE` in `lib/address.ts`. Then submit `https://duotekinteriors.com/sitemap.xml`. Bing Webmaster Tools can import the website from there.
+- **Google Analytics 4** (`lib/analytics.ts`, `components/analytics.tsx`): the measurement ID is in `GA_ID`. As the privacy notice says, nothing is loaded from Google before the visitor chooses "Accept all cookies". The message never stands in front of the walk. Counted are visits to pages, sent enquiries (`generate_lead`) and clicks on the phone number and email address (`contact_click`), never what somebody writes. Without an ID nobody is asked and nothing is counted. Only the real address is counted.
+- **Shared links:** `public/preview.jpg` and one picture for each service in `public/preview/`, 1200 x 630. A new headline or service name needs a new picture.
+- **Rich results:** structured data for the business with its opening hours, the services, the path to each page and the questions. Google decides by itself what it shows, and shows questions in its results only rarely.
 
-`SITE_URL` adds the canonical addresses. `SITE_INDEXING=on` removes "noindex" and fills `/sitemap.xml`. Never set it for a test address. After the release, the owner can add the website to Google Search Console and Bing Webmaster Tools and submit the sitemap there. Being indexed does not promise a position in the results.
-
-The names and texts of the four services come from the owner. Ask the owner before you change what they offer.
+The groups, the sixteen services and their points come from the services profile that the owner supplied on 2 January 2027. Ask the owner before you change what they offer. The profile also suggests pages for projects and a gallery. They wait for photographs of real projects.
 
 The structured data (`lib/site.ts`) names Duotek Interiors, its services, the questions with their answers, and the public address and phone number of Duotek Group from https://duotek.ae/contact/. Use exactly the same ones in a Google Business Profile. It has no rating, price or project, because there is none. `/llms.txt` is a plain summary for AI assistants and is made from the same texts.
 
@@ -121,7 +121,7 @@ NEXT_PUBLIC_PARTS=tour npm run build
 
 ## Preview on Vercel
 
-A closed preview, not a release. It is closed: only people with the share link can open it. Search engines are kept away as well, so do not set `SITE_URL` or `SITE_INDEXING` there.
+A closed preview, not a release. It is closed: only people with the share link can open it. Search engines are kept away from it as well.
 
 The local folder `web/.vercel` holds the connection to the project and stays out of Git. To put a new version on the preview, run this from `web/` with a clean working tree:
 
@@ -185,7 +185,7 @@ Made on 25 December 2026. The owner has confirmed the design as a whole. The new
 - Headlines use the same font but are much larger. Buttons, header and mobile menu are restyled.
 - Stitch's designer notes, file names, display-mode switch, finish options, stage labels and duplicate thumbnails are left out.
 - In the moving version of Services, the service titles are much larger. Wording and fonts are the Stitch ones.
-- The page title for search engines, the Questions section, the four service pages, "More about this service" and the error page are new text.
+- The page title for search engines, the Questions section, the seven service pages, "More about this service" and the error page are new text.
 - About leaves out the placeholders for brand and licence, and adds a short text about Duotek Group from its own website.
 - Enquiry leaves out the placeholder address, email and phone number. It links to the contact page of Duotek Group instead. The example name in the form is left out.
 - The tab icon is a simple pair of oak doors, not a logo.
@@ -218,8 +218,8 @@ Known fault: on a very slow or busy device, reloading the page at the services w
 
 ## Open items
 
-- The final address (domain) and a hosting plan that allows business use. Search engines stay switched off until then, see "Search engines".
-- The owner should confirm the four services, and the phone number and email address for enquiries.
+- Google Search Console still has to be verified, see "Search engines".
+- The owner should confirm the phone number and email address for enquiries.
 - The tab icon should be replaced once there is a logo.
 - Photographs of real projects, as soon as there are any.
 - Arabic would need additional fonts and a right-to-left layout.
