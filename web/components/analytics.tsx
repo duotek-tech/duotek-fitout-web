@@ -1,8 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { cookies, enquiry } from "@/content/home";
 import { askAgain, choose, GA_ID, getChoice, isCounted, startAnalytics, subscribe, track } from "@/lib/analytics";
 
@@ -37,41 +36,23 @@ function Counter() {
   );
 }
 
+/** Shown on the first page that somebody opens, until there is an answer. Its place is in app/globals.css. */
 function Message({ isAsked }: { isAsked: boolean }) {
-  const path = usePathname();
   const ref = useRef<HTMLElement>(null);
-  const [reached, setReached] = useState("");
-
-  // The message never stands in front of the walk. On the home page it waits for the list of services.
-  useEffect(() => {
-    const look = () => {
-      const list = document.getElementById("all-services");
-      if (document.getElementById("room") && !(list && list.getBoundingClientRect().top < window.innerHeight * 0.6)) return;
-      setReached(path);
-      window.removeEventListener("scroll", look);
-    };
-    const timer = window.setTimeout(look, 1200);
-    window.addEventListener("scroll", look, { passive: true });
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("scroll", look);
-    };
-  }, [path]);
   useEffect(() => {
     if (isAsked) ref.current?.focus();
   }, [isAsked]);
 
-  if (!isAsked && reached !== path) return null;
-  const button = "min-h-11 flex-1 cursor-pointer border border-on-surface px-3 text-label-lg whitespace-nowrap transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary";
+  const button = "min-h-11 flex-1 cursor-pointer border border-on-surface px-1.5 text-label-lg whitespace-nowrap transition-colors hover:bg-on-surface hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary";
   return (
-    <section ref={ref} tabIndex={-1} aria-label={cookies.title} className="cookie-message fixed z-40 border border-outline-variant bg-surface p-4 text-on-surface outline-none sm:p-5">
+    <section ref={ref} tabIndex={-1} aria-label={cookies.title} className="cookie-message fixed z-30 border border-outline-variant bg-surface p-3 text-on-surface outline-none sm:p-5">
       <p className="text-body-sm text-pretty">
         {cookies.text}{" "}
         <a href={enquiry.privacy.href} className="underline underline-offset-4">
           {enquiry.privacy.label}
         </a>
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose("essential")} className={button}>
           {cookies.essential}
         </button>

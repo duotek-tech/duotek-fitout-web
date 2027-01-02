@@ -585,7 +585,10 @@
     }
   }
 
-  /* Asks about cookies. Small, so that the page stays visible. */
+  /*
+   * Asks about cookies. Small, so that the page stays visible. On upright screens it hangs under the header of
+   * the home page, because the buttons and the signs of the rooms are at the bottom.
+   */
   .cookie-message {
     inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom));
     box-shadow: 0 18px 50px -24px rgb(26 28 26 / 0.45);
@@ -597,8 +600,14 @@
       width: 26rem;
     }
 
+    @media (max-aspect-ratio: 9/10) {
+      body:has(#room) & {
+        inset-block: calc(4.25rem + env(safe-area-inset-top)) auto;
+      }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
-      animation: rise-in 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+      animation: rise-in 0.6s 0.5s cubic-bezier(0.19, 1, 0.22, 1) backwards;
     }
   }
 

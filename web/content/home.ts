@@ -277,7 +277,7 @@ export const enquiry = {
 /** Only shown when Google Analytics is set up, see lib/analytics.ts. The two choices are named as in the privacy notice. */
 export const cookies = {
   title: "Cookies",
-  text: "May we count visits with cookies from Google Analytics? It shows us which pages help. What you write in the form is never part of it.",
+  text: "May we count your visit with Google Analytics cookies?",
   all: "Accept all cookies",
   essential: "Accept only essential",
   again: "Privacy choices",
